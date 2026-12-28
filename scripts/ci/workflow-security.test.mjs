@@ -137,6 +137,7 @@ test('only the listed jobs may write with their token', () => {
     'docker-nightly-latest: prebuild-image': image,
     'docker-nightly-latest: publish-plugins': publish,
     'docs-site: deploy': { pages: 'write', 'id-token': 'write' },
+    'fork-image: image': image,
     'image-scan: built': scan,
     'image-scan: published': scan,
     'merge-queue-cleanup: cancel-abandoned-runs': { ...contents, actions: 'write' },

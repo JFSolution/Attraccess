@@ -13,6 +13,7 @@ export const BUILT_IN_DASHBOARD_PAGE_PATHS: readonly string[] = [
   '/messages',
   '/attractap/nfc-cards',
   '/billing',
+  '/statistics',
   '/csv-export',
   '/users',
   '/attractap/readers',
@@ -40,6 +41,8 @@ export const BUILT_IN_DASHBOARD_WIDGET_IDS: readonly string[] = [
   'readers',
   'resources-in-use',
   'recently-used',
+  'my-usage',
+  'total-usage',
 ];
 
 type FrontendManifestList = 'dashboardPaths' | 'dashboardWidgets';
