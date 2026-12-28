@@ -12,6 +12,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth/auth.controller';
 
 import { AuthService } from './auth/auth.service';
+import { SsoEmailLinker } from './auth/sso/account-resolution/sso-email-linker.service';
 import { SsoAccountResolver } from './auth/sso/account-resolution/sso-account-resolver.service';
 
 import { SessionService } from './auth/session.service';
@@ -224,6 +225,7 @@ export const sessionStoreProvider = {
     SSOSamlStrategy,
     SSOLinkTokenService,
     SsoAccountResolver,
+    SsoEmailLinker,
     AccountLinkingExceptionFilter,
     BruteForceProtectionService,
     AuthAuditLogger,

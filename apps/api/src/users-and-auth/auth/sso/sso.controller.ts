@@ -35,7 +35,7 @@ import { LicenseModuleType } from '../../../license/license.service';
 import { RequiresLicense, SkipLicenseCheck } from '../../../license/require-license.decorator';
 import { MetricsService } from '../../../metrics/metrics.service';
 import { SettingsService } from '../../../settings/settings.service';
-import { SsoProviderResponseDto, toSsoProviderResponse } from './dto/sso-provider-response.dto';
+import { SsoProviderResponseDto, toPublicSsoProvider, toSsoProviderResponse } from './dto/sso-provider-response.dto';
 import { SSOProviderType } from '@attraccess/application-models';
 import { Auth, AuthenticatedRequest, AuthenticatedUser, NotAnMcpTool } from '@attraccess/plugins-backend-sdk';
 import { Request, Response } from 'express';
@@ -116,7 +116,7 @@ export class SSOController {
     isArray: true,
   })
   async getAll(): Promise<SsoProviderResponseDto[]> {
-    return (await this.providers.getAll()).map(toSsoProviderResponse);
+    return (await this.providers.getAll()).map(toPublicSsoProvider);
   }
 
   @Post('/link-account')

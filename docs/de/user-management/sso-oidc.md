@@ -48,7 +48,7 @@ Hinter einem Reverse Proxy (nginx, Traefik, Cloudflare, …) kann der Proxy die 
 
 ### E-Mail-Verifizierung
 
-Sendet der Identity Provider `email_verified=false` (Boolean oder String), wird die E-Mail-Adresse nicht verwendet, um ein bestehendes Konto zuzuordnen oder zu verknüpfen. Es wird ein neues Konto mit nicht verifizierter E-Mail-Adresse erstellt. Gehört die E-Mail-Adresse bereits zu einem anderen Konto, wird die Anmeldung mit `SSO_EMAIL_NOT_VERIFIED` abgelehnt. Fehlt der Claim, wird die E-Mail wie bisher als vertrauenswürdig behandelt.
+Sendet der Identity Provider `email_verified=false` (Boolean oder String), wird die E-Mail-Adresse nicht verwendet, um ein bestehendes Konto zuzuordnen oder zu verknüpfen. Es wird ein neues Konto mit nicht verifizierter E-Mail-Adresse erstellt. Gehört die E-Mail-Adresse bereits zu einem anderen Konto, wird die Anmeldung mit `SSO_EMAIL_NOT_VERIFIED` abgelehnt. Fehlt der Claim, wird die E-Mail wie bisher als vertrauenswürdig behandelt. Bestätigt der Anbieter die Adresse eines verknüpften Kontos mit `email_verified=true`, markiert Attraccess sie bei der nächsten Anmeldung als bestätigt; die Anmeldung mit Passkey setzt das voraus.
 
 ### Scopes
 

@@ -1,5 +1,5 @@
 import { dataFields, positive, uuid, isAuthenticationMethod } from './projection';
-import type { AuthenticationMethod } from '@attraccess/application-models';
+import { SsoEmailLinking, type AuthenticationMethod } from '@attraccess/application-models';
 
 /** Projection input of an sso-domain event. */
 export type SsoAuditInput = {
@@ -12,6 +12,7 @@ export type SsoAuditInput = {
   details: Record<string, string>;
 };
 
+const EMAIL_LINKING_MODES: unknown[] = Object.values(SsoEmailLinking);
 const NAME_CLAIM_KEYS = ['firstNameClaimPath', 'lastNameClaimPath'] as const;
 
 /** How many of the keys that older snapshots lack are present. */
@@ -151,12 +152,15 @@ export function oidcProviderConfiguration(value: unknown): boolean {
     'firstNameClaimPath',
     'lastNameClaimPath',
     'roleMappings',
+    'emailLinking',
     'omitted',
   ]);
   return (
     !!config &&
-    // roleClaimPaths and the name claim paths are absent from snapshots recorded before they existed
-    Reflect.ownKeys(config).length === 11 + optionalKeyCount(config, ['roleClaimPaths', ...NAME_CLAIM_KEYS]) &&
+    // roleClaimPaths, emailLinking and the name claim paths are absent from snapshots recorded before they existed
+    Reflect.ownKeys(config).length ===
+      11 + optionalKeyCount(config, ['roleClaimPaths', 'emailLinking', ...NAME_CLAIM_KEYS]) &&
+    (config.emailLinking === undefined || EMAIL_LINKING_MODES.includes(config.emailLinking)) &&
     NAME_CLAIM_KEYS.every((key) => (config[key] ?? null) === null || typeof config[key] === 'string') &&
     ['issuer', 'authorizationURL', 'tokenURL', 'userInfoURL'].every(
       (key) => safeUrl(config[key]) || (config[key] === '' && omittedField(config.omitted, key)),
@@ -254,6 +258,7 @@ export const ssoActions = new Set([
   'sso.provider.deleted',
   'sso.provisioning.sessions_revoked',
   'sso.provisioning.user_created',
+  'sso.provisioning.user_linked',
   'sso.provisioning.user_deleted',
   'sso.provisioning.permissions_synced',
 ]);
@@ -301,7 +306,7 @@ export function provisioningChange(action: string, value: unknown): boolean {
   if (action === 'sso.provisioning.permissions_synced') return roleDelta(value);
   if (typeof value !== 'string') return false;
   try {
-    const change = dataFields(JSON.parse(value), ['sessionsRevoked', 'userCreated', 'userDeleted']);
+    const change = dataFields(JSON.parse(value), ['sessionsRevoked', 'userCreated', 'userLinked', 'userDeleted']);
     return (
       !!change &&
       Reflect.ownKeys(change).length === 1 &&
@@ -309,7 +314,9 @@ export function provisioningChange(action: string, value: unknown): boolean {
         ? change.sessionsRevoked === true
         : action === 'sso.provisioning.user_created'
           ? change.userCreated === true
-          : change.userDeleted === true)
+          : action === 'sso.provisioning.user_linked'
+            ? change.userLinked === true
+            : change.userDeleted === true)
     );
   } catch {
     return false;

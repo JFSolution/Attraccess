@@ -48,7 +48,7 @@ Behind a reverse proxy (nginx, Traefik, Cloudflare, …) the proxy may replace t
 
 ### Email Verification
 
-If the identity provider sends `email_verified=false` (boolean or string), the email address is not used to match or link an existing account. A new account is created with an unverified email address. If that email address already belongs to another account, the login is rejected with `SSO_EMAIL_NOT_VERIFIED`. If the claim is absent, the email is trusted as before.
+If the identity provider sends `email_verified=false` (boolean or string), the email address is not used to match or link an existing account. A new account is created with an unverified email address. If that email address already belongs to another account, the login is rejected with `SSO_EMAIL_NOT_VERIFIED`. If the claim is absent, the email is trusted as before. When a linked account's address is confirmed with `email_verified=true`, Attraccess marks it as verified at the next login; passkey sign-in needs this.
 
 ### Scopes
 

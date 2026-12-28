@@ -47,7 +47,18 @@ Example: The OIDC role `attraccess_admin` is mapped to the **Manage Users** perm
 
 If a user already has a local account and logs in via SSO for the first time, the existing account can be linked to the SSO provider. The user's email address and local password are requested for verification.
 
-An existing account with the same email address is never linked automatically. This applies to every SSO login without a binding for that provider, for both OIDC and SAML, and whatever the existing account looks like. The user always has to confirm the link with the account's local password. The linking prompt allows 3 password attempts, and each linking request can be used only once; afterwards, or after 10 minutes, the user signs in with SSO again to get a new one. Repeated wrong passwords also count toward the normal account lockout. Each user can be linked to at most one SSO provider. OIDC email addresses that the identity provider marks as unverified (`email_verified=false`) are never used for linking; if such an address already belongs to an account, the login is rejected (see [OIDC](user-management/sso-oidc.md)).
+By default, an existing account with the same email address is never linked automatically. This applies to every SSO login without a binding for that provider, for both OIDC and SAML, and whatever the existing account looks like. The user always has to confirm the link with the account's local password. The linking prompt allows 3 password attempts, and each linking request can be used only once; afterwards, or after 10 minutes, the user signs in with SSO again to get a new one. Repeated wrong passwords also count toward the normal account lockout. Each user can be linked to at most one SSO provider. OIDC email addresses that the identity provider marks as unverified (`email_verified=false`) are never used for linking; if such an address already belongs to an account, the login is rejected (see [OIDC](user-management/sso-oidc.md)).
+
+### Link by Verified Email
+
+For an OIDC provider, you can turn on **Link existing accounts by verified email** (edit the provider, section **Linking existing accounts**). An account is then linked at the first SSO login without a password if the provider sends `email_verified=true` for the account's email address. This also covers people you invited or imported who never accepted the invitation, so you can prepare their access before their first login. From then on, the account is recognized by the provider's user ID; a later change of the email address does not matter.
+
+- Turn it on only if the provider sends `email_verified=true` just for addresses the person has proven to own. Whoever controls the address at the provider gets the account.
+- Not linked this way are disabled accounts, accounts with two-factor authentication, accounts that hold a permission to manage users or the system, and accounts whose unconfirmed address was entered in Attraccess. They still need the password.
+- The local password is removed, pending invitation and reset links stop working, and open sessions end.
+- The audit log records each link.
+
+**Changing the identity provider:** also turn on **Also move accounts linked to another SSO identity**. Accounts of the previous provider then move at their first login with the new one. They lose the roles the previous provider granted, so set up the role mappings of the new provider first. Keep an administrator account with a password: administrators are not moved. To move one, let another administrator take away the administrative roles, sign in with the new provider, and give the roles back. Turn the option off again when everyone has moved; otherwise a person who gets a former member's email address could take over that account.
 
 ## Multiple Providers
 
