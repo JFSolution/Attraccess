@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+# Server image for a fork: an official image with the server code, frontend and docs of this branch.
+# Firmware, companion installers, node_modules and the WAGO runtime come unchanged from the official image, because
+# only the upstream CI can build them. Works only while this branch has the same dependencies as BASE_IMAGE: after
+# taking over upstream changes, set BASE_IMAGE to a nightly built from (nearly) the same upstream commit.
+#
+#   docker build --platform linux/amd64 -f Dockerfile.fork -t attraccess-fork .
+ARG BASE_IMAGE=attraccess/attraccess:nightly-1d41ee3
+ARG NODE_VERSION=26.15.1
+
+# The build result is plain JavaScript, so it is built on the machine's own architecture.
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-trixie AS builder
+WORKDIR /app
+ENV NX_DAEMON=false NX_NO_CLOUD=true NX_TUI=false HUSKY=0 CI=true
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ patches/
+RUN npm install -g corepack@0.37.0 && corepack enable && pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm nx run-many -t build --projects=api,frontend --parallel=1 --output-style=static
+
+FROM ${BASE_IMAGE}
+# Fails when this branch needs other packages than the official image has installed.
+COPY --from=builder /app/dist/apps/api/package.json /tmp/fork-package.json
+RUN node -e "const d=p=>JSON.stringify(Object.entries(require(p).dependencies).sort());if(d('/tmp/fork-package.json')!==d('/app/dist/apps/api/package.json')){console.error('Dependencies differ from the official image');process.exit(1)}" \
+    && rm /tmp/fork-package.json
+COPY --from=builder /app/dist/apps/api/main.js /app/dist/apps/api/main.js
+RUN rm -rf /app/dist/apps/frontend /app/docs
+COPY --from=builder /app/dist/apps/frontend /app/dist/apps/frontend
+COPY --from=builder /app/docs /app/docs
+ARG COMMIT_SHA=
+ENV COMMIT_SHA=${COMMIT_SHA}
