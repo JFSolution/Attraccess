@@ -9,7 +9,7 @@ import type { DeviceIssue } from './issues';
 import type { Json } from './model/definitionItems';
 import type { DraftChange, DraftDevice } from './model/draft';
 import { isEmptyDraft } from './model/newItems';
-import { changedAudiences, withAudiences } from './model/stateAudiences';
+import { changedAudiences, withAudiences, withStored, type HeldAudience } from './model/stateAudiences';
 import { UnsavedChangesGuard } from './UnsavedChangesGuard';
 import { useFormTranslations } from './useFormTranslations';
 import { useSaveDevice } from './useSaveDevice';
@@ -46,12 +46,15 @@ interface DeviceFormProps<Draft> extends KindFormProps<Draft> {
 export function DeviceForm<Draft extends DraftDevice<unknown, unknown>>(props: Readonly<DeviceFormProps<Draft>>) {
   const { provider, api, definitionOf, Sections, initialDraft, deviceId, audiences = NONE, onSaved, onCancel } = props;
   const { t } = useFormTranslations();
-  const [seenBy] = useState(audiences);
+  // What is stored as far as this form knows: a choice somebody else made meanwhile is not taken back.
+  const [stored, setStored] = useState<readonly HeldAudience[]>(audiences);
   // A new device stays the draft it is: an empty one is known by it.
-  const [initial] = useState(() => (deviceId === undefined ? initialDraft : withAudiences(initialDraft, seenBy)));
+  const [initial] = useState(() => (deviceId === undefined ? initialDraft : withAudiences(initialDraft, audiences)));
   const [draft, setDraft] = useState(initial);
   const [issues, setIssues] = useState<readonly DeviceIssue[]>([]);
-  const { save, isSaving, isSaved } = useSaveDevice(provider, api, deviceId, setIssues, onSaved);
+  const { save, isSaving, isSaved } = useSaveDevice(provider, api, deviceId, setIssues, onSaved, (saved) =>
+    setStored((held) => withStored(held, saved)),
+  );
 
   // A new device that a template filled in is not saved anywhere either.
   const isPrefilled = deviceId === undefined && !isEmptyDraft(initial);
@@ -83,7 +86,7 @@ export function DeviceForm<Draft extends DraftDevice<unknown, unknown>>(props: R
                 onPress={() =>
                   void save(
                     { name: draft.name.trim(), definition: definitionOf(draft) },
-                    changedAudiences(draft.states, seenBy),
+                    changedAudiences(draft.states, stored),
                   )
                 }
                 data-cy="device-save"

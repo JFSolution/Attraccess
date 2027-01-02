@@ -45,7 +45,10 @@ vi.mock('@attraccess/react-query-client', async (original) => {
     ...kind('Mqtt'),
     useMqttDevicesTestEvent: () => ({ mutateAsync: api.event }),
     useMqttDevicesDiscover: () => ({ mutate: vi.fn(), data: { devices: [], servers: [], reason: null } }),
-    useDevicesGetValueAudiences: () => ({ isFetchedAfterMount: true, data: { audiences: api.audiences } }),
+    useDevicesGetValueAudiences: () => ({
+      isFetchedAfterMount: true,
+      data: { audiences: api.audiences },
+    }),
     useDevicesSaveValueAudience: () => ({ mutateAsync: api.saveAudience }),
     useDevicesGetOne: () => ({ data: { flows: [{ id: 2, resourceId: 5, resourceName: 'Laser', stopped: false }] } }),
     useDevicesGetFlows: (options: object) => {
@@ -630,6 +633,37 @@ describe('a saved MQTT device', () => {
       // The stored choice is the one of the mock: the form shows it again although the device has the same date.
       await press('Is on');
       await waitFor(() => expect(field('states.0.visibility')).toHaveTextContent('Everyone who sees the resource'));
+    });
+
+    it('saves a choice again that was changed back while the device could not be loaded', async () => {
+      api.refetch.mockResolvedValue({ isError: true });
+      await press('Is on');
+      await chooseVisibility('Managers only');
+      await press('Save');
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(1));
+      await chooseVisibility('Everyone who sees the resource');
+      await press('Save');
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(2));
+      expect(api.saveAudience).toHaveBeenLastCalledWith({ body: { ...on, audience: 'everyone' } });
+    });
+
+    it('tries every choice when one cannot be saved, and cannot be saved twice meanwhile', async () => {
+      const gone = { ...on, state: 'gone', audience: 'everyone' };
+      cleanup();
+      api.audiences = [gone, { ...on, audience: 'everyone' }];
+      let fail = (_error: Error): void => undefined;
+      api.saveAudience.mockImplementationOnce(() => new Promise((_resolve, reject) => (fail = reject)));
+      show('/devices/mqtt/d-1/edit');
+      await press('Is on');
+      await chooseVisibility('Nobody (not shown)');
+      await press('Save');
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(1));
+      await userEvent.click(cy('device-save'));
+      expect(api.update).toHaveBeenCalledTimes(1);
+      fail(new Error('offline'));
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(2));
+      expect(api.saveAudience).toHaveBeenLastCalledWith({ body: { ...on, audience: 'nobody' } });
+      await waitFor(() => expect(api.toast.error).toHaveBeenCalledOnce());
     });
 
     it('forgets the choice of a state that is removed', async () => {

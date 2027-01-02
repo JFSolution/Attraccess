@@ -1,5 +1,5 @@
 import { DeviceValueVisibility, type DeviceValueAudienceDto } from '@attraccess/react-query-client';
-import type { DraftDevice, DraftState } from './draft';
+import type { DraftDevice, DraftState, StateVisibility } from './draft';
 
 // Who sees a state is not part of the definition: it is stored for each device value and saved after the device.
 
@@ -24,10 +24,23 @@ export interface StateAudience {
   audience: DeviceValueVisibility;
 }
 
+/** Who sees a state as far as the form knows; `nobody` is the same as no entry. */
+export interface HeldAudience {
+  part: string;
+  state: string;
+  audience: StateVisibility;
+}
+
+/** What the form knows once `saved` was stored. */
+export const withStored = (held: readonly HeldAudience[], saved: StateAudience): HeldAudience[] => [
+  ...held.filter(({ part, state }) => part !== saved.part || state !== saved.state),
+  ...(saved.audience === DeviceValueVisibility.NOBODY ? [] : [saved]),
+];
+
 /** What has to be saved: what differs from `audiences`, and nobody for the states the device no longer has. */
 export function changedAudiences(
   states: readonly DraftState<unknown>[],
-  audiences: readonly DeviceValueAudienceDto[],
+  audiences: readonly HeldAudience[],
 ): StateAudience[] {
   const gone = audiences
     .filter((entry) => !states.some(({ key }) => key === entry.state))
