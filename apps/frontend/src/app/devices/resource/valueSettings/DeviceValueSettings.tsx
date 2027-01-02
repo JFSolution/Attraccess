@@ -15,7 +15,7 @@ export function DeviceValueSettings({ resourceId }: Readonly<{ resourceId: numbe
   const errorMessage = { title: t('loadError') };
   const devicesState = useDataTableQuery(devicesQuery, { errorMessage });
   const audiencesState = useDataTableQuery(audiencesQuery, { errorMessage });
-  const devices = devicesQuery.data?.devices;
+  const devices = devicesQuery.data;
   const audiences = audiencesQuery.data?.audiences;
   // Without who sees them every value would look hidden.
   const rows = useMemo(() => (devices && audiences ? valueRows(devices, audiences) : []), [devices, audiences]);

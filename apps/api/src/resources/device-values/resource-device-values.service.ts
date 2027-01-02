@@ -1,5 +1,5 @@
 // The device values on the page of a resource: managers choose for each who sees it, everybody gets only theirs.
-import type { AuthenticatedUser, DeviceReading } from '@attraccess/plugins-backend-sdk';
+import type { AuthenticatedUser, DeviceDescription, DeviceReading } from '@attraccess/plugins-backend-sdk';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { auditSubjectKeyId } from '../../audit/policies/administration';
 import { AUDIT_RECORDER, type AuditActor, type AuditRecorder } from '../../audit/recorder/audit-event';
@@ -54,14 +54,14 @@ export class ResourceDeviceValuesService {
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
   ) {}
 
-  /** What this person may see. A value whose device is gone is left out. */
+  /** What this person may see. A value whose device is gone or replaced is left out. */
   async visibleTo(user: AuthenticatedUser, resourceId: number): Promise<ResourceDeviceValuesDto> {
     const chosen = await this.store.ofResource(resourceId);
     const audiences = await this.audiencesOf(user, resourceId, chosen);
     const devices = await Promise.all(
       byDevice(chosen.filter(({ audience }) => audiences.has(audience))).map(async (entry) => ({
         ...entry,
-        description: (await this.lookup.find(entry.device)).description,
+        description: await this.described(entry.device),
       })),
     );
     // Nobody waits for, or keeps awake, a device of which they see nothing.
@@ -130,6 +130,12 @@ export class ResourceDeviceValuesService {
     return new Set<DeviceValueAudience>(
       isAsked && (await this.isAllowed(user, resourceId)) ? ['everyone', 'allowed'] : ['everyone'],
     );
+  }
+
+  /** Null for a device that is gone or that the device list leaves out because another one stands for it. */
+  private async described(device: DeviceRef): Promise<DeviceDescription | null> {
+    const { description } = await this.lookup.find(device);
+    return description && !(await this.lookup.isReplaced(description)) ? description : null;
   }
 
   /** Under supervision people use a resource they may not use alone. */

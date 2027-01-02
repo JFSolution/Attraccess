@@ -1,10 +1,10 @@
 import type { DataTableColumn } from '@attraccess/plugins-frontend-ui';
-import { deviceName } from '../../shared/deviceName';
 import { DeviceReadingText } from '../../shared/DeviceReadingText';
 import { DeviceThumbnail } from '../../shared/DeviceThumbnail';
 import { deviceValueName } from '../../shared/deviceValueName';
 import { useSharedTranslations } from '../../shared/useSharedTranslations';
 import { useValueSettingsTranslations } from './useValueSettingsTranslations';
+import { rowDeviceName } from './rowDeviceName';
 import type { ValueRow } from './valueRows';
 import { VisibilitySelect } from './VisibilitySelect';
 
@@ -12,7 +12,7 @@ import { VisibilitySelect } from './VisibilitySelect';
 export function useValueColumns(resourceId: number): DataTableColumn<ValueRow>[] {
   const { t, language } = useValueSettingsTranslations();
   const { t: tShared } = useSharedTranslations();
-  const nameOfDevice = ({ device }: ValueRow) => (device ? deviceName(device, tShared) : tShared('deletedDevice'));
+  const nameOfDevice = (row: ValueRow) => rowDeviceName(row, tShared);
   const nameOfValue = ({ value, state }: ValueRow) => (value ? deviceValueName(value, language) : state);
   return [
     {
@@ -42,11 +42,11 @@ export function useValueColumns(resourceId: number): DataTableColumn<ValueRow>[]
     {
       id: 'now',
       header: t('columns.now'),
-      cell: ({ value }) =>
+      cell: ({ value, missing }) =>
         value ? (
           <DeviceReadingText kind={value} reading={value.reading} />
         ) : (
-          <span className="text-muted">{t('gone')}</span>
+          <span className="text-muted">{t(missing === 'unreadable' ? 'unreadable' : 'gone')}</span>
         ),
     },
     {

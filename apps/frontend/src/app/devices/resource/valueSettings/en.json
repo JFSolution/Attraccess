@@ -10,7 +10,8 @@
     "managers": "Managers only"
   },
   "filters": { "all": "All", "shown": "Shown on the resource", "yes": "Yes", "no": "No", "device": "Device" },
-  "gone": "No longer exists",
+  "gone": "Deleted or replaced",
+  "unreadable": "Cannot be read at the moment",
   "search": "Search devices and values",
   "empty": "There are no device values yet. Add a device under Devices first.",
   "loadError": "The device values could not be loaded",

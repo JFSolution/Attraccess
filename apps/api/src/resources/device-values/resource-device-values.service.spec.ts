@@ -114,6 +114,14 @@ describe('the device values of a resource', () => {
     expect((await service.visibleTo(stranger, 7)).values.map(({ deviceName }) => deviceName)).toEqual(['Lamp']);
   });
 
+  it('leaves out a replaced device while its replacement is there', async () => {
+    provider.devices.set('plug', { ...plugDescription(), replacedBy: { provider: 'fake', deviceId: 'successor' } });
+    show('power', 'everyone');
+    expect(await seenBy(stranger)).toEqual(['power']);
+    provider.devices.set('successor', plugDescription('successor'));
+    expect(await seenBy(stranger)).toEqual([]);
+  });
+
   it('writes a changed audience to the audit log, and an unchanged one not', async () => {
     const value = { provider: 'fake', deviceId: 'plug', part: 'main', state: 'power' };
     expect(await service.save(7, { ...value, audience: 'everyone' }, actor)).toEqual({

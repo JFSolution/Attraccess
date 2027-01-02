@@ -3,12 +3,14 @@ import {
   UseResourceDeviceValuesGetAudiencesKeyFn,
   useResourceDeviceValuesGetAllKey,
   useResourceDeviceValuesSaveAudience,
+  type DeviceValueAudiencesDto,
 } from '@attraccess/react-query-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { Select } from '../../../../components/select';
 import { useToastMessage } from '../../../../components/toastProvider';
 import { deviceErrorText } from '../../shared/deviceErrorText';
 import { useValueSettingsTranslations } from './useValueSettingsTranslations';
+import { withSavedChoice } from './withSavedChoice';
 import type { ValueRow } from './valueRows';
 
 const VISIBILITIES = Object.values(DeviceValueVisibility);
@@ -26,7 +28,7 @@ export function VisibilitySelect({ resourceId, row, label }: Readonly<Visibility
   const queryClient = useQueryClient();
   const { mutateAsync, isPending } = useResourceDeviceValuesSaveAudience();
   const { provider, deviceId, part, state, visibility, value } = row;
-  // A value nobody has any more can only be taken off the page.
+  // A value nobody has now can only be taken off the page.
   const offered = VISIBILITIES.filter((key) => value || key === DeviceValueVisibility.NOBODY || key === visibility);
 
   const save = async (key: string) => {
@@ -40,7 +42,9 @@ export function VisibilitySelect({ resourceId, row, label }: Readonly<Visibility
       const queryKey = UseResourceDeviceValuesGetAudiencesKeyFn({ path: { resourceId } });
       // A look that is still under way may have read the earlier choice.
       await queryClient.cancelQueries({ queryKey });
-      queryClient.setQueryData(queryKey, saved);
+      queryClient.setQueryData<DeviceValueAudiencesDto>(queryKey, (held) =>
+        withSavedChoice(held, saved, { provider, deviceId, part, state }),
+      );
       void queryClient.invalidateQueries({ queryKey: [useResourceDeviceValuesGetAllKey] });
       toast.success({ title: t('saved') });
     } catch (failure) {

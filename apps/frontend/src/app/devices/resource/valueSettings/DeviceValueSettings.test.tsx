@@ -9,6 +9,7 @@ import { DeviceValueSettings } from './DeviceValueSettings';
 
 const state = vi.hoisted(() => ({
   audiences: undefined as object[] | undefined,
+  providerStatus: 'ready',
   save: vi.fn(),
   success: vi.fn(),
   error: vi.fn(),
@@ -40,7 +41,7 @@ const query = (data: object | undefined) => ({
 });
 vi.mock('@attraccess/react-query-client', async (original) => ({
   ...(await original<typeof import('@attraccess/react-query-client')>()),
-  useDevicesGetAll: () => query({ devices: [lock], providers: [] }),
+  useDevicesGetAll: () => query({ devices: [lock], providers: [{ key: 'mqtt', status: state.providerStatus }] }),
   useResourceDeviceValuesGetAudiences: () => query(state.audiences && { audiences: state.audiences }),
   useResourceDeviceValuesSaveAudience: () => ({ mutateAsync: state.save, isPending: false }),
 }));
@@ -69,6 +70,7 @@ const ref = { provider: 'mqtt', deviceId: 'lock', part: 'main' };
 beforeEach(() => {
   for (const mock of [state.save, state.success, state.error]) mock.mockReset();
   state.audiences = [{ ...ref, state: 'battery', audience: 'managers' }];
+  state.providerStatus = 'ready';
 });
 afterEach(cleanup);
 
@@ -100,12 +102,24 @@ it('says so when the choice could not be saved', async () => {
 it('offers to take a value off the page that no longer exists', async () => {
   state.audiences = [{ ...ref, deviceId: 'old', state: 'charge', audience: 'everyone' }];
   show();
-  expect(row(/charge/)).toHaveTextContent('No longer exists');
+  expect(row(/charge/)).toHaveTextContent('Deleted or replaced');
   await userEvent.click(within(row(/charge/)).getByRole('button', { name: /visible to/ }));
   expect((await screen.findAllByRole('option')).map(({ textContent }) => textContent)).toEqual([
     'Nobody (not shown)',
     'Everyone who sees the resource',
   ]);
+});
+
+it.each([
+  ['mqtt', 'not_answering'],
+  ['plugin-that-is-off', 'ready'],
+])('does not call a value of %s deleted while nobody can ask for it', (provider, status) => {
+  state.providerStatus = status;
+  state.audiences = [{ ...ref, provider, deviceId: 'old', state: 'charge', audience: 'everyone' }];
+  show();
+  expect(row(/charge/)).toHaveTextContent('Cannot be read at the moment');
+  expect(row(/charge/)).toHaveTextContent('Unknown device');
+  expect(row(/charge/)).not.toHaveTextContent(/deleted/i);
 });
 
 it('does not call values hidden while nobody knows who sees them', () => {

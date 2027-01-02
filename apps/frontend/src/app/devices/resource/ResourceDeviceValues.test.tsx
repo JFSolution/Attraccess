@@ -6,10 +6,17 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { ResourceDeviceValues } from './ResourceDeviceValues';
 import { SessionDeviceValues } from './SessionDeviceValues';
 
-const state = vi.hoisted(() => ({ values: [] as object[], isError: false }));
+const state = vi.hoisted(() => ({
+  values: [] as object[],
+  isError: false,
+  options: {} as { refetchInterval?: unknown },
+}));
 vi.mock('@attraccess/react-query-client', async (original) => ({
   ...(await original<typeof import('@attraccess/react-query-client')>()),
-  useResourceDeviceValuesGetAll: () => ({ data: { values: state.values }, isError: state.isError }),
+  useResourceDeviceValuesGetAll: (_request: object, _key: undefined, options: typeof state.options) => {
+    state.options = options;
+    return { data: { values: state.values }, isError: state.isError };
+  },
 }));
 
 const text = (en: string, de: string) => ({ en, de });
@@ -47,6 +54,12 @@ it('shows each value by its name and names the device only when there are severa
   expect(screen.getByText('Front door')).toBeInTheDocument();
   expect(screen.getByText('Back door')).toBeInTheDocument();
   expect(screen.getAllByText('Managers only')).toHaveLength(1);
+});
+
+it('goes on asking while there is nothing to show, so values come back after an outage', () => {
+  render(<ResourceDeviceValues resourceId={7} />);
+  const interval = state.options.refetchInterval as (query: object) => number | false;
+  expect(interval({ state: { data: { values: [] }, dataUpdateCount: 9, status: 'success' } })).toBe(15_000);
 });
 
 it('says that a value is not available and what it was, and that the page may be out of date, in German', () => {

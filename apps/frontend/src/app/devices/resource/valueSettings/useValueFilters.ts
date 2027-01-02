@@ -1,8 +1,8 @@
 import { DeviceValueVisibility } from '@attraccess/react-query-client';
 import type { DataTableFilter } from '@attraccess/plugins-frontend-ui';
-import { deviceName } from '../../shared/deviceName';
 import { useSharedTranslations } from '../../shared/useSharedTranslations';
 import { useValueSettingsTranslations } from './useValueSettingsTranslations';
+import { rowDeviceName } from './rowDeviceName';
 import type { ValueRow } from './valueRows';
 
 const ALL = 'all';
@@ -12,9 +12,7 @@ export function useValueFilters(rows: readonly ValueRow[]): DataTableFilter<Valu
   const { t } = useValueSettingsTranslations();
   const { t: tShared } = useSharedTranslations();
   const all = { value: ALL, label: t('filters.all') };
-  const devices = new Map(
-    rows.map((row) => [deviceKey(row), row.device ? deviceName(row.device, tShared) : tShared('deletedDevice')]),
-  );
+  const devices = new Map(rows.map((row) => [deviceKey(row), rowDeviceName(row, tShared)]));
   return [
     {
       id: 'device',
