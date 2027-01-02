@@ -5,6 +5,10 @@ import { DeviceProviderRegistry } from '../provider-registry.service';
 import { DESIRED_STATE_STORE, type DesiredStateStore } from '../desired-state/desired-state-store.port';
 import { DEVICE_PICTURE_STORE, type DevicePictureStore } from './device-picture-store.port';
 import { DevicePictureService } from './device-picture.service';
+import {
+  DEVICE_VALUE_AUDIENCE_STORE,
+  type DeviceValueAudienceStore,
+} from '../value-audiences/device-value-audience-store.port';
 
 /** Changes often come together, and a provider that has just come back may still be finding its devices. */
 export const CLEANUP_DELAY_MS = 60_000;
@@ -21,6 +25,8 @@ export class DeviceUploadCleanupService implements OnModuleInit, OnModuleDestroy
     @Inject(DEVICE_PICTURE_STORE) private readonly store: DevicePictureStore,
     @Inject(DESIRED_STATE_STORE)
     private readonly desiredStates: Pick<DesiredStateStore, 'devicesWithInterruption' | 'forget'>,
+    @Inject(DEVICE_VALUE_AUDIENCE_STORE)
+    private readonly valueAudiences: Pick<DeviceValueAudienceStore, 'all' | 'forget'>,
   ) {}
 
   onModuleInit(): void {
@@ -64,6 +70,10 @@ export class DeviceUploadCleanupService implements OnModuleInit, OnModuleDestroy
     }
     for (const device of await this.desiredStates.devicesWithInterruption(provider)) {
       if (await this.isDeleted(provider, device.deviceId)) await this.desiredStates.forget(device);
+    }
+    const chosen = (await this.valueAudiences.all()).filter((value) => value.provider === provider);
+    for (const deviceId of new Set(chosen.map((value) => value.deviceId))) {
+      if (await this.isDeleted(provider, deviceId)) await this.valueAudiences.forget({ provider, deviceId });
     }
   }
 

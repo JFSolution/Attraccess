@@ -134,7 +134,7 @@ describe('administration audit policy', () => {
       ...event,
       action: 'device.value_audience_updated',
       subjectType: 'device',
-      details: { stateKey: 'battery', resourceId: 7, valueAudience: 'everyone', previousValueAudience: 'nobody' },
+      details: { stateKey: 'battery', valueAudience: 'everyone', previousValueAudience: 'nobody' },
     };
     expect(projectAdministrationAuditEvent(changed)).not.toBeNull();
     expect(

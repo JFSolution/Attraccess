@@ -86,15 +86,16 @@ Many devices publish "online" and "offline" on a topic of their own. Tick **The 
 
 A state is a value you can read, such as "Power".
 
-| Field                                                | Meaning                                                                                                                                                   |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Topic**                                            | Where the device reports the value, without `+` or `#`                                                                                                    |
-| **Where the value is**                               | For JSON the place of the value, for example `ENERGY.Power` or `sensors[0].value`; a name with dots in brackets: `["power.total"]`. Empty: the whole text |
-| **Kind of value**                                    | On or off, number, one of several choices, text, or date and time                                                                                         |
-| **Text that means on / off**                         | Only for unusual words. `on`, `true`, `1` and `off`, `false`, `0` are understood                                                                          |
-| **Unit**, **Multiply by**                            | The unit to show, and a factor: `0.001` turns W into kW                                                                                                   |
-| **Counter that only grows, such as an energy meter** | Tick it for meters. A reset of the counter then does not start a flow                                                                                     |
-| **Outdated after**                                   | Minutes of silence after which the value no longer counts. Set it for measured values. Empty: the last value counts forever                               |
+| Field                                                | Meaning                                                                                                                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Topic**                                            | Where the device reports the value, without `+` or `#`                                                                                                           |
+| **Where the value is**                               | For JSON the place of the value, for example `ENERGY.Power` or `sensors[0].value`; a name with dots in brackets: `["power.total"]`. Empty: the whole text        |
+| **Kind of value**                                    | On or off, number, one of several choices, text, or date and time                                                                                                |
+| **Text that means on / off**                         | Only for unusual words. `on`, `true`, `1` and `off`, `false`, `0` are understood                                                                                 |
+| **Unit**, **Multiply by**                            | The unit to show, and a factor: `0.001` turns W into kW                                                                                                          |
+| **Counter that only grows, such as an energy meter** | Tick it for meters. A reset of the counter then does not start a flow                                                                                            |
+| **Outdated after**                                   | Minutes of silence after which the value no longer counts. Set it for measured values. Empty: the last value counts forever                                      |
+| **Visible to**                                       | Who sees the value on the pages of resources whose flows use the device; see [Show values to users](devices/overview.md#show-values-to-users). Nobody by default |
 
 **Read now** shows what the device sent and what Attraccess takes from it.
 

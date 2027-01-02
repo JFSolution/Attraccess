@@ -1,4 +1,5 @@
 import type { CustomDeviceArgument, CustomDeviceStateValue } from '@attraccess/application-models';
+import type { DeviceValueVisibility } from '@attraccess/react-query-client';
 
 // What the drafts of HTTP and MQTT devices share: the device as it stands in the form, plus what only the form needs to
 // know. Numbers may be missing while somebody types, and what does not fit the chosen type is kept, so switching back
@@ -37,6 +38,9 @@ export interface DraftStateOption extends DraftChoice {
   isSaved: boolean;
 }
 
+/** Who sees a state on the resources whose flows use the device. */
+export type StateVisibility = `${DeviceValueVisibility}`;
+
 /** A state, read from where `Source` says: a request of an HTTP device or a topic of an MQTT device. */
 export interface DraftState<Source> extends DraftKeyed {
   source: Source;
@@ -48,6 +52,8 @@ export interface DraftState<Source> extends DraftKeyed {
   offValue: string;
   options: DraftStateOption[];
   cumulative: boolean;
+  /** Saved beside the definition; see stateAudiences.ts. */
+  visibility: StateVisibility;
 }
 
 export interface DraftArgument extends DraftKeyed {

@@ -75,15 +75,16 @@ Passwords, access tokens and secret headers are stored encrypted and never shown
 
 A state is a value that Attraccess asks the device for.
 
-| Field                                                | Meaning                                                                                                                                                  |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Method**, **Path**                                 | The request that answers the value                                                                                                                       |
-| **Where the value is**                               | For JSON the place of the value, for example `relay.watts` or `sensors[0].value`; a name with dots in brackets: `["power.total"]`. Empty: the whole text |
-| **Kind of value**                                    | On or off, number, one of several choices, text, or date and time                                                                                        |
-| **Text that means on / off**                         | Only for unusual words. `on`, `true`, `1` and `off`, `false`, `0` are understood                                                                         |
-| **Unit**, **Multiply by**                            | The unit to show, and a factor: `0.001` turns W into kW                                                                                                  |
-| **Counter that only grows, such as an energy meter** | Tick it for meters. A reset of the counter then does not start a flow                                                                                    |
-| **Ask every (seconds)**                              | 30 by default, at least 5. Attraccess only asks while a flow watches the value or somebody looks at it                                                   |
+| Field                                                | Meaning                                                                                                                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Method**, **Path**                                 | The request that answers the value                                                                                                                               |
+| **Where the value is**                               | For JSON the place of the value, for example `relay.watts` or `sensors[0].value`; a name with dots in brackets: `["power.total"]`. Empty: the whole text         |
+| **Kind of value**                                    | On or off, number, one of several choices, text, or date and time                                                                                                |
+| **Text that means on / off**                         | Only for unusual words. `on`, `true`, `1` and `off`, `false`, `0` are understood                                                                                 |
+| **Unit**, **Multiply by**                            | The unit to show, and a factor: `0.001` turns W into kW                                                                                                          |
+| **Counter that only grows, such as an energy meter** | Tick it for meters. A reset of the counter then does not start a flow                                                                                            |
+| **Ask every (seconds)**                              | 30 by default, at least 5. Attraccess only asks while a flow watches the value or somebody looks at it                                                           |
+| **Visible to**                                       | Who sees the value on the pages of resources whose flows use the device; see [Show values to users](devices/overview.md#show-values-to-users). Nobody by default |
 
 **Read now** shows the answer of the device and what Attraccess takes from it.
 

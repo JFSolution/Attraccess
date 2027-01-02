@@ -31,7 +31,7 @@ import { HealthNotificationsTab } from '../editModal/tabs/healthNotifications';
 import { isValidGracePeriod } from '../editModal/tabs/isValidGracePeriod';
 import { RetrainingTab } from '../editModal/tabs/retraining';
 import { SupervisionTab } from '../editModal/tabs/supervision';
-import { DeviceValueSettings } from '../../devices/resource/valueSettings/DeviceValueSettings';
+import { DeviceValueSettings } from '../../devices/valueSettings/DeviceValueSettings';
 import { ResourceReaderUiSettings } from '../../readerUi/ResourceReaderUiSettings';
 import { ResourceMetadataEditor } from '../editModal/resourceMetadataEditor';
 import { sessionDurationSettingsError } from '../editModal/tabs/sessionDurationSettingsError';

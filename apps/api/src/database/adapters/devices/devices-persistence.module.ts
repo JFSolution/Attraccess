@@ -4,7 +4,7 @@ import {
   Flow,
   HttpDevice,
   MqttDevice,
-  ResourceDeviceValue,
+  DeviceValueAudienceChoice,
   ResourceFlowNode,
 } from '@attraccess/database-entities';
 import { Module } from '@nestjs/common';
@@ -16,7 +16,7 @@ import { DEVICE_TURN_LOCK } from '../../../devices/desired-state/device-turn-loc
 import { DEVICE_PICTURE_STORE } from '../../../devices/pictures/device-picture-store.port';
 import { DEVICE_EVALUATION_LOCK } from '../../../devices/device-evaluation-lock.port';
 import { DEVICE_FLOW_LOOKUP } from '../../../devices/directory/device-flow-lookup.port';
-import { RESOURCE_DEVICE_VALUE_STORE } from '../../../resources/device-values/resource-device-value-store.port';
+import { DEVICE_VALUE_AUDIENCE_STORE } from '../../../devices/value-audiences/device-value-audience-store.port';
 import { UnitOfWorkModule } from '../unit-of-work.module';
 import { PostgresDeviceEvaluationLock } from './postgres-device-evaluation-lock';
 import { PostgresDeviceTurnLock } from './postgres-device-turn-lock';
@@ -25,7 +25,7 @@ import { TypeOrmDeviceFlowLookup } from './typeorm-device-flow-lookup';
 import { TypeOrmDevicePictureStore } from './typeorm-device-picture.store';
 import { TypeOrmHttpDeviceStore } from './typeorm-http-device.store';
 import { TypeOrmMqttDeviceStore } from './typeorm-mqtt-device.store';
-import { TypeOrmResourceDeviceValueStore } from './typeorm-resource-device-value.store';
+import { TypeOrmDeviceValueAudienceStore } from './typeorm-device-value-audience.store';
 
 @Module({
   imports: [
@@ -37,7 +37,7 @@ import { TypeOrmResourceDeviceValueStore } from './typeorm-resource-device-value
       MqttDevice,
       DevicePicture,
       DevicePictureUpload,
-      ResourceDeviceValue,
+      DeviceValueAudienceChoice,
     ]),
   ],
   providers: [
@@ -48,7 +48,7 @@ import { TypeOrmResourceDeviceValueStore } from './typeorm-resource-device-value
     { provide: DEVICE_PICTURE_STORE, useClass: TypeOrmDevicePictureStore },
     { provide: DESIRED_STATE_STORE, useClass: TypeOrmDesiredStateStore },
     { provide: DEVICE_TURN_LOCK, useClass: PostgresDeviceTurnLock },
-    { provide: RESOURCE_DEVICE_VALUE_STORE, useClass: TypeOrmResourceDeviceValueStore },
+    { provide: DEVICE_VALUE_AUDIENCE_STORE, useClass: TypeOrmDeviceValueAudienceStore },
   ],
   exports: [
     DEVICE_EVALUATION_LOCK,
@@ -58,7 +58,7 @@ import { TypeOrmResourceDeviceValueStore } from './typeorm-resource-device-value
     DEVICE_PICTURE_STORE,
     DESIRED_STATE_STORE,
     DEVICE_TURN_LOCK,
-    RESOURCE_DEVICE_VALUE_STORE,
+    DEVICE_VALUE_AUDIENCE_STORE,
   ],
 })
 export class DevicesPersistenceModule {}

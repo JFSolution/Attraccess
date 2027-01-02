@@ -1,6 +1,6 @@
 import { deviceReading, unavailableReading, type AuthenticatedUser } from '@attraccess/plugins-backend-sdk';
-import { BadRequestException } from '@nestjs/common';
-import type { AuditActor } from '../../audit/recorder/audit-event';
+import { ResourceFlowNodeType } from '@attraccess/application-models';
+import type { SavedDeviceNode } from '../../devices/directory/device-flow-lookup.port';
 import { DeviceLookupService } from '../../devices/directory/device-lookup.service';
 import { DevicePresenterService } from '../../devices/directory/device-presenter.service';
 import { DeviceViewService } from '../../devices/directory/device-view.service';
@@ -11,9 +11,8 @@ import { FakeDeviceProvider, plugDescription } from '../../devices/testing/fake-
 import type { ResourceUsageService } from '../usage/sessions/resource-usage.service';
 import type {
   DeviceValueAudience,
-  ResourceDeviceValueStore,
   ShownDeviceValue,
-} from './resource-device-value-store.port';
+} from '../../devices/value-audiences/device-value-audience-store.port';
 import { ResourceDeviceValuesService } from './resource-device-values.service';
 
 const person = (id: number, ...permissions: string[]) =>
@@ -23,26 +22,32 @@ const member = person(2, 'resources.read');
 const stranger = person(3, 'resources.read');
 const guest = person(4, 'resources.read');
 const accessManager = person(5, 'resources.access.manage');
-const actor = { id: 1 } as unknown as AuditActor;
+const node = (deviceId: string, flow: Partial<SavedDeviceNode['flow']> = {}): SavedDeviceNode => ({
+  id: `node-${deviceId}`,
+  type: ResourceFlowNodeType.INPUT_DEVICE_HEALTH_CHANGED,
+  data: { provider: 'fake', deviceId },
+  flow: {
+    id: 1,
+    name: 'Main',
+    enabled: true,
+    stopped: false,
+    scope: 'resource',
+    resourceId: 7,
+    resourceName: 'Laser',
+    ...flow,
+  },
+});
 
 describe('the device values of a resource', () => {
   let provider: FakeDeviceProvider;
   let watch: DeviceWatchService;
   let view: DeviceViewService;
   let rows: ShownDeviceValue[];
+  let nodes: SavedDeviceNode[];
   let service: ResourceDeviceValuesService;
-  const record = jest.fn();
   const canControl = jest.fn(async (_resourceId: number, user: { id: number }) => user.id === member.id);
 
-  const store: ResourceDeviceValueStore = {
-    ofResource: async () => rows,
-    save: async (_resourceId, value, audience) => {
-      const known = rows.find(({ deviceId, state }) => deviceId === value.deviceId && state === value.state);
-      rows = rows.filter((row) => row !== known);
-      if (audience) rows.push({ id: known?.id ?? rows.length + 1, ...value, audience });
-      return known?.audience ?? null;
-    },
-  };
+  const findDeviceNodes = jest.fn(async () => nodes);
   const show = (state: string, audience: DeviceValueAudience, deviceId = 'plug') =>
     rows.push({ id: rows.length + 1, provider: 'fake', deviceId, part: 'main', state, audience });
   const seenBy = async (user: AuthenticatedUser) =>
@@ -51,6 +56,7 @@ describe('the device values of a resource', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     rows = [];
+    nodes = ['plug', 'gone', 'lamp'].map((deviceId) => node(deviceId));
     const registry = new DeviceProviderRegistry();
     watch = new DeviceWatchService(registry);
     view = new DeviceViewService(watch);
@@ -63,7 +69,14 @@ describe('the device values of a resource', () => {
       getActiveSession: async () => ({ userId: guest.id }),
     } as unknown as ResourceUsageService;
     const presenter = new DevicePresenterService(lookup, watch, view, testPictures(registry).service);
-    service = new ResourceDeviceValuesService(store, usage, lookup, view, presenter, { record });
+    service = new ResourceDeviceValuesService(
+      { all: async () => rows },
+      { findDeviceNodes },
+      usage,
+      lookup,
+      view,
+      presenter,
+    );
   });
 
   afterEach(() => {
@@ -122,31 +135,15 @@ describe('the device values of a resource', () => {
     expect(await seenBy(stranger)).toEqual([]);
   });
 
-  it('writes a changed audience to the audit log, and an unchanged one not', async () => {
-    const value = { provider: 'fake', deviceId: 'plug', part: 'main', state: 'power' };
-    expect(await service.save(7, { ...value, audience: 'everyone' }, actor)).toEqual({
-      audiences: [{ ...value, audience: 'everyone' }],
-    });
-    await service.save(7, { ...value, audience: 'everyone' }, actor);
-    expect(record).toHaveBeenCalledTimes(1);
-    expect(record).toHaveBeenCalledWith(
-      expect.objectContaining({
-        action: 'device.value_audience_updated',
-        details: expect.objectContaining({
-          deviceName: 'Laser plug',
-          stateKey: 'power',
-          resourceId: 7,
-          valueAudience: 'everyone',
-          previousValueAudience: 'nobody',
-        }),
-      }),
-    );
-  });
-
-  it('refuses a value the device does not have, but takes one off that is gone', async () => {
-    const value = { provider: 'fake', deviceId: 'plug', part: 'main', state: 'nothing' };
-    await expect(service.save(7, { ...value, audience: 'everyone' }, actor)).rejects.toThrow(BadRequestException);
-    show('nothing', 'everyone');
-    expect(await service.save(7, { ...value, audience: 'nobody' }, actor)).toEqual({ audiences: [] });
+  it('shows the values of every device in the flows of the resource, and of no other device', async () => {
+    provider.devices.set('lamp', { ...plugDescription('lamp'), name: 'Lamp' });
+    provider.devices.set('spare', { ...plugDescription('spare'), name: 'Spare' });
+    for (const deviceId of ['plug', 'lamp', 'spare']) show('power', 'everyone', deviceId);
+    nodes = [node('plug'), node('lamp'), node('plug'), node('spare', { stopped: true })];
+    expect((await service.visibleTo(stranger, 7)).values.map(({ deviceName }) => deviceName)).toEqual([
+      'Laser plug',
+      'Lamp',
+    ]);
+    expect(findDeviceNodes).toHaveBeenCalledWith({ resourceId: 7 });
   });
 });

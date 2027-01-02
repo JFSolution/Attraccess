@@ -1,0 +1,39 @@
+{
+  "title": "Device values",
+  "intro": "Choose for each value who sees it on the page of the resource and in a running session. The list has the devices in the flows of this resource. The choice belongs to the device: it also counts for other resources that use it.",
+  "columns": {
+    "device": "Device",
+    "value": "Value",
+    "now": "Now",
+    "visibility": "Visible to"
+  },
+  "visibilityOf": "{{value}} of {{device}}: visible to",
+  "visibility": {
+    "nobody": "Nobody (not shown)",
+    "everyone": "Everyone who sees the resource",
+    "allowed": "People allowed to use it",
+    "managers": "Managers only"
+  },
+  "filters": {
+    "all": "All",
+    "shown": "Shown on the resource",
+    "yes": "Yes",
+    "no": "No",
+    "device": "Device"
+  },
+  "gone": "No longer exists",
+  "unreadable": "Cannot be read at the moment",
+  "search": "Search devices and values",
+  "empty": "The devices in the flows of this resource have no values.",
+  "loadError": "The device values could not be loaded",
+  "saved": "Visibility saved",
+  "saveError": "The visibility could not be saved",
+  "forbidden": "You do not have the permission to change this.",
+  "card": {
+    "title": "Who sees the values",
+    "intro": "Choose for each value who sees it on the page of the resource and in a running session. It is saved at once.",
+    "shownOn": "Shown on:",
+    "noResource": "The values are shown nowhere yet: no flow of a resource uses this device.",
+    "search": "Search values"
+  }
+}

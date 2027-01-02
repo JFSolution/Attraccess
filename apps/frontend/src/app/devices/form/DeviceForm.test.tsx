@@ -21,12 +21,16 @@ const api = vi.hoisted(() => ({
   event: vi.fn(),
   askFlows: vi.fn(),
   asked: new Set<string>(),
+  audiences: [] as object[],
+  saveAudience: vi.fn(),
+  refetch: vi.fn(),
+  toast: { success: vi.fn(), error: vi.fn() },
 }));
 vi.mock('@attraccess/react-query-client', async (original) => {
   const kind = (name: string) => ({
     [`use${name}DevicesGetOneById`]: () => {
       api.asked.add(name);
-      return api.device;
+      return { refetch: api.refetch, ...api.device };
     },
     [`use${name}DevicesCreateOne`]: () => ({ mutateAsync: (...args: unknown[]) => api.create(name, ...args) }),
     [`use${name}DevicesUpdateOne`]: () => ({ mutateAsync: (...args: unknown[]) => api.update(name, ...args) }),
@@ -41,6 +45,12 @@ vi.mock('@attraccess/react-query-client', async (original) => {
     ...kind('Mqtt'),
     useMqttDevicesTestEvent: () => ({ mutateAsync: api.event }),
     useMqttDevicesDiscover: () => ({ mutate: vi.fn(), data: { devices: [], servers: [], reason: null } }),
+    useDevicesGetValueAudiences: () => ({
+      isFetchedAfterMount: true,
+      data: { audiences: api.audiences },
+    }),
+    useDevicesSaveValueAudience: () => ({ mutateAsync: api.saveAudience }),
+    useDevicesGetOne: () => ({ data: { flows: [{ id: 2, resourceId: 5, resourceName: 'Laser', stopped: false }] } }),
     useDevicesGetFlows: (options: object) => {
       api.askFlows(options);
       return { data: { flows: [{ id: 2, name: 'Start', enabled: true, resourceId: 5, resourceName: 'Laser' }] } };
@@ -50,7 +60,7 @@ vi.mock('@attraccess/react-query-client', async (original) => {
 // The form listens for MQTT messages only with this permission; LiveSuggestions.test covers that.
 vi.mock('../../../hooks/useAuth', () => ({ useAuth: () => ({ hasPermission: () => false }) }));
 vi.mock('../../../components/toastProvider', () => ({
-  useToastMessage: () => ({ success: vi.fn(), error: vi.fn() }),
+  useToastMessage: () => api.toast,
 }));
 
 const invalid = (...issues: { path: string; message: string }[]) => ({
@@ -111,6 +121,10 @@ const type = (path: string, value: string) => {
   fireEvent.blur(input);
 };
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }));
+const chooseVisibility = async (name: string) => {
+  await press(/Visible to/);
+  await userEvent.click(await screen.findByRole('option', { name }));
+};
 const cy = (name: string) => document.querySelector(`[data-cy="${name}"]`) as HTMLElement;
 
 beforeEach(() => {
@@ -119,6 +133,9 @@ beforeEach(() => {
   api.servers = { data: [{ id: 3, name: 'Broker' }] };
   api.create.mockResolvedValue({ id: 'new-id' });
   api.update.mockResolvedValue({ id: 'd-1' });
+  api.refetch.mockResolvedValue({ isError: false });
+  api.saveAudience.mockResolvedValue({ audiences: [] });
+  api.audiences = [];
 });
 afterEach(cleanup);
 
@@ -418,6 +435,21 @@ describe('a new MQTT device that is not listed', () => {
     expect(sent(api.create).body.definition).not.toHaveProperty('connections');
   });
 
+  it('saves who sees a new state once the device is there', async () => {
+    await start();
+    type('name', 'Plug');
+    await press('Add state');
+    type('states.0.name', 'Power');
+    type('states.0.source.topic', 'plug/power');
+    await chooseVisibility('Managers only');
+    await press('Create device');
+    await waitFor(() => expect(api.saveAudience).toHaveBeenCalledOnce());
+    expect(api.saveAudience).toHaveBeenCalledWith({
+      body: { provider: 'mqtt', deviceId: 'new-id', part: 'main', state: 'power', audience: 'managers' },
+    });
+    expect(sent(api.create).body.definition.states[0]).not.toHaveProperty('visibility');
+  });
+
   it('has the fields of MQTT only: server, availability, events, topics', async () => {
     await start();
     expect(screen.getByRole('heading', { level: 2, name: 'MQTT server' })).toBeInTheDocument();
@@ -569,6 +601,90 @@ describe('a saved MQTT device', () => {
     expect(field('serverId')).not.toBeNull();
     expect(field('connections.0.baseUrl')).toBeNull();
     expect(screen.queryByText('Connection')).toBeNull();
+  });
+
+  describe('with a state that people see', () => {
+    const on = { provider: 'mqtt', deviceId: 'd-1', part: 'main', state: 'on' };
+    beforeEach(() => {
+      cleanup();
+      api.audiences = [
+        { ...on, audience: 'everyone' },
+        { ...on, deviceId: 'other', audience: 'managers' },
+      ];
+      show('/devices/mqtt/d-1/edit');
+    });
+
+    it('shows who sees it beside where its value comes from, and on which resources', async () => {
+      await press('Is on');
+      expect(field('states.0.visibility')).toHaveTextContent('Everyone who sees the resource');
+      expect(screen.getByRole('link', { name: 'Laser' })).toHaveAttribute('href', '/resources/5');
+    });
+
+    it('saves only what changed, and starts over from what was stored', async () => {
+      await press('Save');
+      await waitFor(() => expect(api.refetch).toHaveBeenCalledOnce());
+      expect(api.saveAudience).not.toHaveBeenCalled();
+
+      await press('Is on');
+      await chooseVisibility('Managers only');
+      await press('Save');
+      await waitFor(() => expect(api.refetch).toHaveBeenCalledTimes(2));
+      expect(api.saveAudience.mock.calls).toEqual([[{ body: { ...on, audience: 'managers' } }]]);
+      // The stored choice is the one of the mock: the form shows it again although the device has the same date.
+      await press('Is on');
+      await waitFor(() => expect(field('states.0.visibility')).toHaveTextContent('Everyone who sees the resource'));
+    });
+
+    it('saves a choice again that was changed back while the device could not be loaded', async () => {
+      api.refetch.mockResolvedValue({ isError: true });
+      await press('Is on');
+      await chooseVisibility('Managers only');
+      await press('Save');
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(1));
+      await chooseVisibility('Everyone who sees the resource');
+      await press('Save');
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(2));
+      expect(api.saveAudience).toHaveBeenLastCalledWith({ body: { ...on, audience: 'everyone' } });
+    });
+
+    it('tries every choice when one cannot be saved, and cannot be saved twice meanwhile', async () => {
+      const gone = { ...on, state: 'gone', audience: 'everyone' };
+      cleanup();
+      api.audiences = [gone, { ...on, audience: 'everyone' }];
+      let fail = (_error: Error): void => undefined;
+      api.saveAudience.mockImplementationOnce(() => new Promise((_resolve, reject) => (fail = reject)));
+      show('/devices/mqtt/d-1/edit');
+      await press('Is on');
+      await chooseVisibility('Nobody (not shown)');
+      await press('Save');
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(1));
+      await userEvent.click(cy('device-save'));
+      expect(api.update).toHaveBeenCalledTimes(1);
+      fail(new Error('offline'));
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledTimes(2));
+      expect(api.saveAudience).toHaveBeenLastCalledWith({ body: { ...on, audience: 'nobody' } });
+      await waitFor(() => expect(api.toast.error).toHaveBeenCalledOnce());
+    });
+
+    it('forgets the choice of a state that is removed', async () => {
+      await press('Remove state Is on');
+      await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: /Remove/ }));
+      await press('Save');
+      await waitFor(() => expect(api.saveAudience).toHaveBeenCalledWith({ body: { ...on, audience: 'nobody' } }));
+    });
+
+    it('says when the device was saved but not who sees it', async () => {
+      api.saveAudience.mockRejectedValue(new Error('offline'));
+      await press('Is on');
+      await chooseVisibility('Nobody (not shown)');
+      await press('Save');
+      await waitFor(() =>
+        expect(api.toast.error).toHaveBeenCalledWith(
+          expect.objectContaining({ title: 'The device is saved, but not who sees its values' }),
+        ),
+      );
+      expect(api.toast.success).not.toHaveBeenCalled();
+    });
   });
 
   it('keeps the key of a renamed state', async () => {

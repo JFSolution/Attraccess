@@ -12,6 +12,7 @@ import { ItemCard } from './ItemCard';
 import { RemoveItem } from './RemoveItem';
 import { StateMoreFields } from './StateMoreFields';
 import { StateValueFields } from './StateValueFields';
+import { StateVisibility } from './StateVisibility';
 
 interface StateCardProps<Source> {
   index: number;
@@ -69,9 +70,14 @@ export function StateCard<Source>(props: Readonly<StateCardProps<Source>>) {
         onChange={(valuePath) => set({ path: valuePath })}
       />
       <StateValueFields path={path} state={state} valueSource={parts.valueSource?.(state)} onChange={set} />
+      <StateVisibility path={path} value={state.visibility} onChange={(visibility) => set({ visibility })} />
       <StateMoreFields path={path} state={state} parts={parts} onChange={set} />
       {/* A result only counts for what was tested. */}
-      <StateTrial key={JSON.stringify(state)} state={state} waitsForMessage={parts.waitsForMessage} />
+      <StateTrial
+        key={JSON.stringify({ ...state, visibility: undefined })}
+        state={state}
+        waitsForMessage={parts.waitsForMessage}
+      />
     </ItemCard>
   );
 }

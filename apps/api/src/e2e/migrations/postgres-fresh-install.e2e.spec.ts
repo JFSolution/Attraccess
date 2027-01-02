@@ -100,6 +100,7 @@ describe('Fresh PostgreSQL install (e2e)', () => {
       'CompanionPinAudit1799300000000',
       'StatisticsSavedViews1799400000000',
       'ResourceDeviceValues1799500000000',
+      'DeviceValueAudiences1799600000000',
     ]);
     expect(postgresBackend.migrationTrack.tableName).toBe('migrations');
     const [{ count }] = await source.query(

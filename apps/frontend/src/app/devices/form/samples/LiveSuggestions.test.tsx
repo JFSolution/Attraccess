@@ -53,6 +53,7 @@ vi.mock('@attraccess/react-query-client', async (original) => ({
       { id: 4, name: 'Lab broker' },
     ],
   }),
+  useDevicesGetValueAudiences: () => ({ isFetchedAfterMount: true, data: { audiences: [] } }),
   useMqttDevicesGetOneById: () => api.device,
   useHttpDevicesGetOneById: () => api.device,
 }));
