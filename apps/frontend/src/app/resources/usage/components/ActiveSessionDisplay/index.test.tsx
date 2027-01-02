@@ -13,6 +13,7 @@ import { ActiveSessionDisplay } from './index';
 
 const network = vi.hoisted(() => ({ restricted: new Set<string>() }));
 const session = vi.hoisted(() => ({ own: null as null | { id: number } }));
+vi.mock('../../../../devices/resource/SessionDeviceValues', () => ({ SessionDeviceValues: () => null }));
 vi.mock('./SessionProjectSection', () => ({ SessionProjectSection: () => <div>project section</div> }));
 vi.mock('../../../../../hooks/useNetworkRestriction', () => ({
   useNetworkRestriction: () => ({ isRestricted: (action: string) => network.restricted.has(action) }),

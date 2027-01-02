@@ -17,6 +17,7 @@ import { ResourceFlowsModule } from './flows/resource-flows.module';
 import { ResourceMaintenanceModule } from './maintenances/maintenance.module';
 import { ResourceFormsModule } from './forms/forms.module';
 import { ResourceHealthModule } from './health/resource-health.module';
+import { ResourceDeviceValuesModule } from './device-values/resource-device-values.module';
 import { ResourceStatusModule } from './status/resource-status.module';
 import { LicenseModule } from '../license/license.module';
 import { LiveTopicsModule } from '../live-updates/live-topics.module';
@@ -51,6 +52,7 @@ import { ResourceListVisibilityModule } from './visibility/resource-list-visibil
     ResourceFormsModule,
     ResourceHealthModule,
     ResourceStatusModule,
+    ResourceDeviceValuesModule,
     LicenseModule,
     LiveTopicsModule,
   ],

@@ -111,6 +111,8 @@ import { DeviceProviderRegistry } from './provider-registry.service';
   exports: [
     DevicesPersistenceModule,
     DeviceLookupService,
+    DeviceViewService,
+    DevicePresenterService,
     DeviceProviderRegistry,
     DeviceWatchService,
     DeviceEvaluatorService,

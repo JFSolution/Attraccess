@@ -20,6 +20,7 @@
       "title": "Health notifications",
       "description": "When introducers and maintainers are notified"
     },
+    "deviceValues": { "title": "Device values", "description": "Who sees battery level, progress and other values" },
     "diagnostics": { "title": "Diagnostics", "description": "Inspect operating and flow diagnostics" }
   }
 }

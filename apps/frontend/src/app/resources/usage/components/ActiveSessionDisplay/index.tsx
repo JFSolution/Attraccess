@@ -27,6 +27,7 @@ import { useMaintenanceCheck } from '../../hooks/useMaintenanceCheck';
 import { useEndSession } from '../../endSession/useEndSession';
 import { useSessionFlow } from '../../hooks/useSessionFlow';
 import { useSessionNotes } from '../SessionNotesModal/useSessionNotes';
+import { SessionDeviceValues } from '../../../../devices/resource/SessionDeviceValues';
 import { PluginSlot } from '../../../../plugins/PluginSlot';
 import { RESOURCE_ACTIVE_SESSION_SLOT, ResourceActiveSessionSlotContext } from '@attraccess/plugins-frontend-sdk';
 
@@ -188,6 +189,7 @@ export function ActiveSessionDisplay({ resourceId, usageId, startTime }: ActiveS
         <NetworkRestrictedHint actions={NetworkRestrictedAction.UsageEnd} />
 
         {/* Below the buttons: in the fixed-height dashboard tile End Session must show without scrolling. */}
+        <SessionDeviceValues resourceId={resourceId} />
         {myUsage && <SessionProjectSection resourceId={resourceId} usage={myUsage} />}
       </SessionStatusCard>
 
