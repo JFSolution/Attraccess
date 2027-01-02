@@ -1,11 +1,13 @@
 import { Button } from '@attraccess/plugins-frontend-ui';
 import { GaugeIcon, PlusIcon } from 'lucide-react';
+import { useDeviceForm } from '../DeviceFormContext';
 import type { DraftAction, DraftState } from '../model/draft';
 import { newState } from '../model/newItems';
 import { useFormTranslations } from '../useFormTranslations';
 import { FormSection } from './FormSection';
 import type { StateParts } from './itemParts';
 import { StateCard } from './StateCard';
+import { StatesShownOn } from './StatesShownOn';
 
 interface StatesSectionProps<Source> {
   states: readonly DraftState<Source>[];
@@ -20,8 +22,11 @@ interface StatesSectionProps<Source> {
 export function StatesSection<Source>(props: Readonly<StatesSectionProps<Source>>) {
   const { states, actions, onChange, parts } = props;
   const { t } = useFormTranslations();
+  const { deviceId } = useDeviceForm();
+  const isAnyShown = states.some(({ visibility }) => visibility !== 'nobody');
   return (
     <FormSection icon={<GaugeIcon className="size-4" />} title={t('states.title')} intro={t('states.intro')}>
+      {deviceId !== undefined && isAnyShown && <StatesShownOn deviceId={deviceId} />}
       {states.map((state, index) => (
         <StateCard
           key={state.uid}

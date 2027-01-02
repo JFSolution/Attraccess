@@ -329,6 +329,19 @@ rules['device.interruption_updated'] = {
     previousAfterInterruption: enumeration('restore', 'off', 'none'),
   },
 };
+// Who sees a value of the device on the resources that use it.
+rules['device.value_audience_updated'] = {
+  subject: 'device',
+  fields: {
+    provider: text,
+    deviceId: text,
+    deviceName: text,
+    partKey: text,
+    stateKey: text,
+    valueAudience: enumeration('nobody', 'everyone', 'allowed', 'managers'),
+    previousValueAudience: enumeration('nobody', 'everyone', 'allowed', 'managers'),
+  },
+};
 rules['device.renamed'] = {
   subject: 'device',
   fields: { provider: text, deviceId: text, deviceName: text, previousName: text },
@@ -407,7 +420,7 @@ export type AdministrationAuditAction =
   | `mqtt_server.${'created' | 'updated' | 'deleted' | 'message_subscribe' | 'message_publish'}`
   | `mqtt_server.scada_${'updated' | 'secret_regenerated'}`
   | `custom_device.${'created' | 'updated' | 'deleted' | 'action_tested'}`
-  | `device.${'action_tested' | 'state_restored' | 'interruption_updated' | 'renamed' | 'deleted' | 'picture_uploaded' | 'picture_removed'}`
+  | `device.${'action_tested' | 'state_restored' | 'interruption_updated' | 'value_audience_updated' | 'renamed' | 'deleted' | 'picture_uploaded' | 'picture_removed'}`
   | DevicePinAuditAction
   | `plugin.registry_${'added' | 'removed' | 'tested'}`
   | `plugin.${

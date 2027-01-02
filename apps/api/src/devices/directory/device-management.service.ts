@@ -33,6 +33,10 @@ import type { DeviceRef } from '../model/node-config';
 import { DevicePictureService } from '../pictures/device-picture.service';
 import { DeviceProviderRegistry, DeviceProviderUnavailableError } from '../provider-registry.service';
 import type { DeviceActionRunDto, DeviceStateReadDto, RunDeviceActionDto } from './device-management.dto';
+import {
+  DEVICE_VALUE_AUDIENCE_STORE,
+  type DeviceValueAudienceStore,
+} from '../value-audiences/device-value-audience-store.port';
 import { DeviceLookupService } from './device-lookup.service';
 import { DeviceViewService } from './device-view.service';
 
@@ -86,6 +90,8 @@ export class DeviceManagementService {
     @Inject(AUDIT_RECORDER) private readonly audit: AuditRecorder,
     @Inject(DESIRED_STATE_STORE)
     private readonly desiredStates: Pick<DesiredStateStore, 'forget'>,
+    @Inject(DEVICE_VALUE_AUDIENCE_STORE)
+    private readonly valueAudiences: Pick<DeviceValueAudienceStore, 'forget'>,
   ) {}
 
   private async described(device: DeviceRef): Promise<DeviceDescription> {
@@ -215,6 +221,9 @@ export class DeviceManagementService {
     await this.desiredStates
       .forget({ provider: device.provider, deviceId: description.id })
       .catch((error) => this.logger.warn(`The remembered states of a deleted device were not deleted: ${error}`));
+    await this.valueAudiences
+      .forget({ provider: device.provider, deviceId: description.id })
+      .catch((error) => this.logger.warn(`Who sees the values of a deleted device was not deleted: ${error}`));
   }
 
   private async viaProvider(

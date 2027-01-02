@@ -17,5 +17,10 @@
   "look": "Take a look",
   "usedBy": "Used by",
   "switchedOff": "switched off",
+  "values": {
+    "title": "Device values",
+    "managersOnly": "Managers only",
+    "refreshError": "The values could not be read again and may be out of date."
+  },
   "refreshError": "The devices could not be read again. The values are not current."
 }

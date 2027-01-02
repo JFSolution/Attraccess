@@ -129,6 +129,19 @@ describe('administration audit policy', () => {
     expect(projectAdministrationAuditEvent({ ...changed, actorId: 1 })).not.toBeNull();
   });
 
+  it('accepts who sees a device value only as one of the known choices', () => {
+    const changed: AdministrationAuditEvent = {
+      ...event,
+      action: 'device.value_audience_updated',
+      subjectType: 'device',
+      details: { stateKey: 'battery', valueAudience: 'everyone', previousValueAudience: 'nobody' },
+    };
+    expect(projectAdministrationAuditEvent(changed)).not.toBeNull();
+    expect(
+      projectAdministrationAuditEvent({ ...changed, details: { ...changed.details, valueAudience: 'somebody' } }),
+    ).toBeNull();
+  });
+
   it('rejects incorrect targets and incomplete or inconsistent principals', () => {
     for (const invalid of [
       { actorId: 0 },

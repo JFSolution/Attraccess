@@ -35,6 +35,7 @@ export function useSettingsLinks(resourceId: number): SettingsLink[] {
     topic('groups', 'groups'),
     topic('forms', 'forms'),
     topic('flows', 'flows'),
+    topic('deviceValues'),
     topic('healthNotifications'),
     topic('diagnostics', 'diagnostics'),
     { key: 'documentation', title: t('settings.documentation'), href: `${base}/documentation/edit` },

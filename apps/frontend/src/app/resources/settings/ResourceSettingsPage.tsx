@@ -3,6 +3,7 @@ import { Button, Spinner } from '@heroui/react';
 import {
   BellIcon,
   FolderIcon,
+  PlugIcon,
   Gauge,
   ListChecks,
   Settings2Icon,
@@ -30,6 +31,7 @@ import { HealthNotificationsTab } from '../editModal/tabs/healthNotifications';
 import { isValidGracePeriod } from '../editModal/tabs/isValidGracePeriod';
 import { RetrainingTab } from '../editModal/tabs/retraining';
 import { SupervisionTab } from '../editModal/tabs/supervision';
+import { DeviceValueSettings } from '../../devices/valueSettings/DeviceValueSettings';
 import { ResourceReaderUiSettings } from '../../readerUi/ResourceReaderUiSettings';
 import { ResourceMetadataEditor } from '../editModal/resourceMetadataEditor';
 import { sessionDurationSettingsError } from '../editModal/tabs/sessionDurationSettingsError';
@@ -306,6 +308,13 @@ function ResourceSettingsEditor({ resourceId }: { resourceId: number }) {
           description: t('topics.flows.description'),
           icon: <WorkflowIcon size={19} />,
           to: `/resources/${resourceId}/flows`,
+        },
+        {
+          key: 'deviceValues',
+          title: t('topics.deviceValues.title'),
+          description: t('topics.deviceValues.description'),
+          icon: <PlugIcon size={19} />,
+          content: <DeviceValueSettings resourceId={resourceId} />,
         },
         {
           key: 'healthNotifications',

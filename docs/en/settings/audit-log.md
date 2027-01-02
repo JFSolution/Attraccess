@@ -99,6 +99,7 @@ In the domain **Administration** you see what somebody did on a [device page](de
 | **Device picture removed**                         | Name of the device                                                                                                                                          |
 | **Device action tried out**                        | The action and whether it worked. Typed text, such as a door code, is never recorded.                                                                       |
 | **Device setting “After an interruption” changed** | The new and the previous choice                                                                                                                             |
+| **Visibility of a device value changed**           | The value and who saw it before and sees it now                                                                                                             |
 | **Device restored after an interruption**          | The part, the action and what became of it. The entry names the system. Only what Attraccess sent is recorded, not an attempt that did not reach the device |
 
 For [HTTP](devices/http-devices.md) and [MQTT devices](devices/mqtt-devices.md), creating and changing them is recorded too, without login data. What flows do with devices is in the [log of the flow](flows/flow-editor.md#execution-logs).
@@ -137,16 +138,16 @@ Some plugins also record what a device reported by itself. The Matter plugin, fo
 
 Each event has a fixed name. You can type its beginning into **Event prefix**, and it is in the CSV file.
 
-| Names                                                                                                                                                | Meaning                                                 |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `resource_flow.created`, `.details_updated`, `.updated`, `.deleted`                                                                                  | Flow of a resource; `.updated` is a change of its nodes |
-| `flow.created`, `.updated`, `.canvas_updated`, `.deleted`                                                                                            | Global flow; `.canvas_updated` is a change of its nodes |
-| `flow_variable.set`, `.deleted`                                                                                                                      | Flow variable                                           |
-| `identity.user_updated`, `identity.user_unlocked`, `identity.identity_check`, `identity.two_factor_policy_updated`, `identity.user_sso_disconnected` | Accounts and two-factor requirement                     |
-| `custom_device.created`, `.updated`, `.deleted`, `.action_tested`                                                                                    | HTTP and MQTT devices                                   |
-| `device.renamed`, `.deleted`, `.picture_uploaded`, `.picture_removed`, `.action_tested`, `.interruption_updated`, `.state_restored`                  | Devices of all sources                                  |
-| `device.pin_entered`, `.pin_opened`, `.pin_handed_back`, `.pin_changed`, `.set_up_again`, `.pin_quit`, `.pin_photos_updated`                         | Use of the PIN on PCs and iPads                         |
-| `settings.updated`                                                                                                                                   | Settings, for example `app.defaultLanguage`             |
+| Names                                                                                                                                                          | Meaning                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `resource_flow.created`, `.details_updated`, `.updated`, `.deleted`                                                                                            | Flow of a resource; `.updated` is a change of its nodes |
+| `flow.created`, `.updated`, `.canvas_updated`, `.deleted`                                                                                                      | Global flow; `.canvas_updated` is a change of its nodes |
+| `flow_variable.set`, `.deleted`                                                                                                                                | Flow variable                                           |
+| `identity.user_updated`, `identity.user_unlocked`, `identity.identity_check`, `identity.two_factor_policy_updated`, `identity.user_sso_disconnected`           | Accounts and two-factor requirement                     |
+| `custom_device.created`, `.updated`, `.deleted`, `.action_tested`                                                                                              | HTTP and MQTT devices                                   |
+| `device.renamed`, `.deleted`, `.picture_uploaded`, `.picture_removed`, `.action_tested`, `.interruption_updated`, `.value_audience_updated`, `.state_restored` | Devices of all sources                                  |
+| `device.pin_entered`, `.pin_opened`, `.pin_handed_back`, `.pin_changed`, `.set_up_again`, `.pin_quit`, `.pin_photos_updated`                                   | Use of the PIN on PCs and iPads                         |
+| `settings.updated`                                                                                                                                             | Settings, for example `app.defaultLanguage`             |
 
 ## Related pages
 

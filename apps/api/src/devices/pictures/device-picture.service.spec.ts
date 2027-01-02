@@ -1,3 +1,4 @@
+import { InMemoryDeviceValueAudienceStore } from '../value-audiences/device-value-audience-store.test-fixture';
 import { InMemoryDesiredStateStore } from '../testing/desired-state-store.test-fixture';
 import type { DevicePictureRequest, DeviceProvider } from '@attraccess/plugins-backend-sdk';
 import { readdirSync, rmSync } from 'node:fs';
@@ -219,6 +220,7 @@ describe('DevicePictureService', () => {
     let registration: ReturnType<DeviceProviderRegistry['register']>;
     let cleanup: DeviceUploadCleanupService;
     let desired: InMemoryDesiredStateStore;
+    let audiences: InMemoryDeviceValueAudienceStore;
     const left = async () => (await pictures.store.uploadsOf('shop')).length;
 
     beforeEach(async () => {
@@ -228,7 +230,10 @@ describe('DevicePictureService', () => {
       desired = new InMemoryDesiredStateStore();
       await desired.saveMode({ provider: 'shop', deviceId: '2' }, 'none');
       await desired.saveMode({ provider: 'other', deviceId: '2' }, 'none');
-      cleanup = new DeviceUploadCleanupService(registry, pictures.service, pictures.store, desired);
+      audiences = new InMemoryDeviceValueAudienceStore();
+      for (const provider of ['shop', 'other'])
+        await audiences.save({ provider, deviceId: '3', part: 'main', state: 'power' }, 'everyone');
+      cleanup = new DeviceUploadCleanupService(registry, pictures.service, pictures.store, desired, audiences);
       cleanup.onModuleInit();
       await pictures.store.saveUpload({ provider: 'shop', deviceId: '1', filename: 'own.webp' });
       await pictures.store.saveUpload({ provider: 'other', deviceId: '1', filename: 'other.webp' });
@@ -247,6 +252,8 @@ describe('DevicePictureService', () => {
       // With the setting for the time after an interruption, once the picture is deleted from the disk: no timer.
       for (let turns = 0; turns < 10_000 && desired.interruptions.size > 1; turns++) await new Promise(setImmediate);
       expect([...desired.interruptions.keys()]).toEqual(['other/2']);
+      for (let turns = 0; turns < 10_000 && audiences.rows.length > 1; turns++) await new Promise(setImmediate);
+      expect(audiences.rows.map(({ provider }) => provider)).toEqual(['other']);
     });
 
     it('stay for the whole time again after the provider came back', async () => {
@@ -277,6 +284,7 @@ describe('DevicePictureService', () => {
       await jest.advanceTimersByTimeAsync(120_000);
       expect(await left()).toBe(1);
       expect(desired.interruptions.size).toBe(2);
+      expect(audiences.rows).toHaveLength(2);
     });
   });
 

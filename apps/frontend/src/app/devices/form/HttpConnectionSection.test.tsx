@@ -24,6 +24,7 @@ vi.mock('@attraccess/react-query-client', async (original) => {
     useMqttDevicesTestConnection: unused,
     useMqttDevicesTestState: unused,
     useMqttDevicesTestAction: unused,
+    useDevicesGetValueAudiences: () => ({ isFetchedAfterMount: true, data: { audiences: [] } }),
     useDevicesGetFlows: () => ({ data: { flows: [] } }),
   };
 });
@@ -37,7 +38,7 @@ const OPEN = { key: 'open', name: 'Open', request: { connectionId: 'a', method: 
 
 function show(connections: object[], states: object[] = [ON], actions: object[] = [OPEN]) {
   api.device = {
-    refetch: vi.fn(),
+    refetch: async () => ({ isError: false }),
     data: {
       id: 'd-1',
       name: 'Box',

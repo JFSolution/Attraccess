@@ -85,6 +85,13 @@ export class DeviceLookupService {
       : { description: null, missing: 'device_missing' };
   }
 
+  /** Whether another device stands for it now, as the device list sees it: that one is there and not itself replaced. */
+  async isReplaced(description: DeviceDescription): Promise<boolean> {
+    const by = replacementOf(description);
+    const target = by && (await this.find(by)).description;
+    return !!target && !target.replacedBy;
+  }
+
   /**
    * A warning for a device that is replaced but still named by flows; empty when its replacement is gone. The device's
    * own page shows the flows and why right there, so it gets no link to itself.

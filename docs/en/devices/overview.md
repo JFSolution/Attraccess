@@ -146,9 +146,31 @@ A picture that is not there yet is prepared in the background and appears by its
 
 The devices in the [flows of a resource](flows/overview.md#flows-of-a-resource) appear on its [detail page](resources/resource-details.md) in the tile **Devices**, also when the flow is switched off. Problems, such as a device that is not reachable or has a low battery, also show under **Needs attention**. A resource without a device in its flows has no such tile, and devices used only in [global flows](flows/global-flows.md) are not shown.
 
+### Show values to users
+
+Everything in the **Devices** tile is for people who manage resources. To show a single value to others, such as the battery level of a door lock or the progress of a print:
+
+1. Open the device → **Settings**.
+2. Choose under **Visible to** who sees the value:
+   - [MQTT](devices/mqtt-devices.md#states) and [HTTP devices](devices/http-devices.md): open the state and choose it there, then select **Save**.
+   - Other devices: the card **Who sees the values** lists every value. The choice is saved at once.
+
+You can change the same choice on the resource: **Settings** → **Device values** lists the values of all devices in its flows.
+
+| Visible to                         | Who sees it                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------- |
+| **Nobody (not shown)** (default)   | The value is not on the page of the resource                               |
+| **Everyone who sees the resource** | Everybody who can open the page of the resource                            |
+| **People allowed to use it**       | Everybody who may use the resource, or uses it now, for example supervised |
+| **Managers only**                  | Whoever has **Update Resources**                                           |
+
+The values appear under **Device values** on the page of the resource, and, while a session is running, in the tile of a resource pinned to the dashboard. They refresh about every 15 seconds. Others see the value, its name and, with several devices, the name of the device, but not its settings, its topics or why a value is missing. Without a current value the page says **Not available** and what was last known.
+
+The choice belongs to the device. Its values appear on every resource with a [flow](flows/overview.md#flows-of-a-resource) that uses the device, also when the flow is switched off; the settings of the device name these resources. A device that only [global flows](flows/global-flows.md) or no flows use shows its values nowhere. When a device is deleted or [replaced](plugins/zigbee2mqtt/overview.md#replace-mqtt-devices), its values disappear from the page; choose the values of the new device again.
+
 ## Who can do what
 
-Everything about devices needs the permission **Update Resources** (`resources.update`). Some kinds ask for more: Matter, for example, has its own permission for adding devices. Adding a [Companion PC](devices/companion.md) or iPad also needs **Manage System Settings**, and deleting one also needs **Delete Resources**.
+Everything about devices needs the permission **Update Resources** (`resources.update`), except seeing [values that were made visible](devices/overview.md#show-values-to-users). Some kinds ask for more: Matter, for example, has its own permission for adding devices. Adding a [Companion PC](devices/companion.md) or iPad also needs **Manage System Settings**, and deleting one also needs **Delete Resources**.
 
 > [!WARNING]
 > Whoever may edit flows can use **every** device in them, door locks included, even without the plugin's own permissions. A flow does not ask again: "Unlock" in a flow unlocks the door. Give **Update Resources** only to people you trust with that, and check who can start a flow that opens something.

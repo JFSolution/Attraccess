@@ -86,15 +86,16 @@ Viele Geräte senden „online“ und „offline“ auf einem eigenen Topic. Set
 
 Ein Zustand ist ein Wert, den Sie lesen können, zum Beispiel „Leistung“.
 
-| Feld                                                     | Bedeutung                                                                                                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Topic**                                                | Wo das Gerät den Wert meldet, ohne `+` oder `#`                                                                                                               |
-| **Wo der Wert steht**                                    | Bei JSON die Stelle des Werts, zum Beispiel `ENERGY.Power` oder `sensors[0].value`; ein Name mit Punkten in Klammern: `["power.total"]`. Leer: der ganze Text |
-| **Art des Werts**                                        | Ein oder aus, Zahl, einer von mehreren Auswahlwerten, Text oder Datum und Uhrzeit                                                                             |
-| **Text, der „ein“ / „aus“ bedeutet**                     | Nur bei ungewöhnlichen Wörtern. `on`, `true`, `1` und `off`, `false`, `0` versteht Attraccess                                                                 |
-| **Einheit**, **Multiplizieren mit**                      | Die angezeigte Einheit und ein Faktor: `0.001` macht aus W kW                                                                                                 |
-| **Zähler, der nur steigt, zum Beispiel ein Stromzähler** | Bei Zählern ankreuzen. Wird der Zähler zurückgesetzt, startet das dann keinen Flow                                                                            |
-| **Veraltet nach**                                        | Minuten ohne Nachricht, nach denen der Wert nicht mehr zählt. Setzen Sie es bei Messwerten. Leer: Der letzte Wert gilt für immer                              |
+| Feld                                                     | Bedeutung                                                                                                                                                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Topic**                                                | Wo das Gerät den Wert meldet, ohne `+` oder `#`                                                                                                                                                |
+| **Wo der Wert steht**                                    | Bei JSON die Stelle des Werts, zum Beispiel `ENERGY.Power` oder `sensors[0].value`; ein Name mit Punkten in Klammern: `["power.total"]`. Leer: der ganze Text                                  |
+| **Art des Werts**                                        | Ein oder aus, Zahl, einer von mehreren Auswahlwerten, Text oder Datum und Uhrzeit                                                                                                              |
+| **Text, der „ein“ / „aus“ bedeutet**                     | Nur bei ungewöhnlichen Wörtern. `on`, `true`, `1` und `off`, `false`, `0` versteht Attraccess                                                                                                  |
+| **Einheit**, **Multiplizieren mit**                      | Die angezeigte Einheit und ein Faktor: `0.001` macht aus W kW                                                                                                                                  |
+| **Zähler, der nur steigt, zum Beispiel ein Stromzähler** | Bei Zählern ankreuzen. Wird der Zähler zurückgesetzt, startet das dann keinen Flow                                                                                                             |
+| **Veraltet nach**                                        | Minuten ohne Nachricht, nach denen der Wert nicht mehr zählt. Setzen Sie es bei Messwerten. Leer: Der letzte Wert gilt für immer                                                               |
+| **Sichtbar für**                                         | Wer den Wert auf den Seiten der Ressourcen sieht, deren Flows das Gerät verwenden; siehe [Werte für Nutzende anzeigen](devices/overview.md#werte-für-nutzende-anzeigen). Standardmäßig niemand |
 
 **Jetzt auslesen** zeigt, was das Gerät gesendet hat und was Attraccess daraus nimmt.
 

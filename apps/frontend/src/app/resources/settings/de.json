@@ -20,6 +20,10 @@
       "title": "Zustandsbenachrichtigungen",
       "description": "Wann Einweiser und Wartende benachrichtigt werden"
     },
+    "deviceValues": {
+      "title": "Gerätewerte",
+      "description": "Wer Akkustand, Fortschritt und andere Werte sieht"
+    },
     "diagnostics": { "title": "Diagnose", "description": "Betriebs- und Flow-Diagnose prüfen" }
   }
 }

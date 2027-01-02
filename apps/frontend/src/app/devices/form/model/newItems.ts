@@ -53,6 +53,7 @@ export const newState = <Source>(states: readonly DraftState<Source>[], source: 
   offValue: '',
   options: [],
   cumulative: false,
+  visibility: 'nobody',
 });
 
 export const newChoice = (): DraftChoice => ({ uid: newUid(), value: '', name: '' });

@@ -12,7 +12,7 @@ const MQTT_DEFINITION = {
 
 /**
  * One HTTP and one MQTT device, written as the tables of the two kinds hold them, a picture of each table, and what is
- * remembered and chosen for a device after an interruption.
+ * remembered and chosen for a device after an interruption, and who sees one of its values.
  */
 export async function migrationCustomDeviceSeeds(dataSource: DataSource, seedTag: string) {
   const seeds = [
@@ -43,6 +43,11 @@ export async function migrationCustomDeviceSeeds(dataSource: DataSource, seedTag
   await dataSource.query(
     `INSERT INTO "device_interruption" ("provider", "deviceId", "mode")
      VALUES ('mqtt', $1, 'off') ON CONFLICT DO NOTHING`,
+    [`seed-${seedTag}`],
+  );
+  await dataSource.query(
+    `INSERT INTO "device_value_audience" ("provider", "deviceId", "part", "state", "audience")
+     VALUES ('mqtt', $1, '', 'power', 'everyone') ON CONFLICT DO NOTHING`,
     [`seed-${seedTag}`],
   );
 }

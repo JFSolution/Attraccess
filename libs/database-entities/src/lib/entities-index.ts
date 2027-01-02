@@ -52,6 +52,7 @@ export {
   type DeviceInterruptionMode,
   type DeviceLastRestore,
 } from './entities/device-interruption.entity';
+export { DeviceValueAudienceChoice, type DeviceValueAudience } from './entities/device-value-audience.entity';
 export { NotificationPreference } from './entities/notification-preference.entity';
 export { UserNotification } from './entities/user-notification.entity';
 export { OperationalAlert } from './entities/operational-alert.entity';
@@ -194,6 +195,7 @@ import { DevicePicture } from './entities/device-picture.entity';
 import { DevicePictureUpload } from './entities/device-picture-upload.entity';
 import { DeviceDesiredState } from './entities/device-desired-state.entity';
 import { DeviceInterruption } from './entities/device-interruption.entity';
+import { DeviceValueAudienceChoice } from './entities/device-value-audience.entity';
 import { MqttServer } from './entities/mqttServer.entity';
 import { NotificationPreference } from './entities/notification-preference.entity';
 import { UserNotification } from './entities/user-notification.entity';
@@ -274,6 +276,7 @@ export const entities = {
   DevicePictureUpload,
   DeviceDesiredState,
   DeviceInterruption,
+  DeviceValueAudienceChoice,
   SSOProvider,
   SSOProviderOIDCConfiguration,
   SSOProviderSAMLConfiguration,

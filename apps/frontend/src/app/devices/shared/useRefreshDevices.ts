@@ -8,7 +8,9 @@ import {
   useDevicesGetOneKey,
   useDevicesGetReplacementKey,
   useDevicesGetMqttReplacementsKey,
+  useDevicesGetValueAudiencesKey,
   useResourceDevicesGetAllKey,
+  useResourceDeviceValuesGetAllKey,
 } from '@attraccess/react-query-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
@@ -26,6 +28,9 @@ const KEYS = [
   useDevicesGetReplacementKey,
   useDevicesGetMqttReplacementsKey,
   useResourceDevicesGetAllKey,
+  // A deleted device takes along who sees its values.
+  useDevicesGetValueAudiencesKey,
+  useResourceDeviceValuesGetAllKey,
 ];
 
 /** Asks again for everything that shows devices, after one was created, changed or deleted. */
