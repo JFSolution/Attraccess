@@ -1,0 +1,20 @@
+{
+  "title": "Gerätewerte",
+  "intro": "Wählen Sie für jeden Wert, wer ihn auf der Seite dieser Ressource und in einer laufenden Nutzung sieht. Alles andere zu einem Gerät sehen weiterhin nur Personen, die Ressourcen verwalten.",
+  "columns": { "device": "Gerät", "value": "Wert", "now": "Aktuell", "visibility": "Sichtbar für" },
+  "visibilityOf": "{{value}} von {{device}}: sichtbar für",
+  "visibility": {
+    "nobody": "Niemanden (nicht angezeigt)",
+    "everyone": "Alle, die die Ressource sehen",
+    "allowed": "Personen, die sie nutzen dürfen",
+    "managers": "Nur Verwaltende"
+  },
+  "filters": { "all": "Alle", "shown": "Auf der Ressource angezeigt", "yes": "Ja", "no": "Nein", "device": "Gerät" },
+  "gone": "Nicht mehr vorhanden",
+  "search": "Geräte und Werte suchen",
+  "empty": "Es gibt noch keine Gerätewerte. Fügen Sie zuerst unter „Geräte“ ein Gerät hinzu.",
+  "loadError": "Die Gerätewerte konnten nicht geladen werden",
+  "saved": "Sichtbarkeit gespeichert",
+  "saveError": "Die Sichtbarkeit konnte nicht gespeichert werden",
+  "forbidden": "Ihnen fehlt die Berechtigung, das zu ändern."
+}

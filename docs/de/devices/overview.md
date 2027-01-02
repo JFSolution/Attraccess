@@ -146,9 +146,27 @@ Ein Bild, das noch nicht da ist, wird im Hintergrund vorbereitet und erscheint v
 
 Die Geräte in den [Flows einer Ressource](flows/overview.md#flows-einer-ressource) erscheinen auf ihrer [Detailseite](resources/resource-details.md) in der Kachel **Geräte**, auch wenn der Flow ausgeschaltet ist. Probleme, etwa ein nicht erreichbares Gerät oder eine schwache Batterie, stehen zusätzlich unter **Handlungsbedarf**. Ohne Gerät in ihren Flows hat eine Ressource diese Kachel nicht, und Geräte, die nur in [globalen Flows](flows/global-flows.md) vorkommen, werden nicht gezeigt.
 
+### Werte für Nutzende anzeigen
+
+Alles in der Kachel **Geräte** ist für Personen, die Ressourcen verwalten. So zeigen Sie anderen einen einzelnen Wert, etwa den Akkustand eines Türschlosses oder den Fortschritt eines Drucks:
+
+1. Öffnen Sie die Ressource → **Einstellungen** → **Gerätewerte**. Die Liste enthält jeden Wert jedes Geräts; ein Flow ist nicht nötig.
+2. Wählen Sie unter **Sichtbar für**, wer den Wert sieht. Die Auswahl wird sofort gespeichert.
+
+| Sichtbar für                               | Wer den Wert sieht                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| **Niemanden (nicht angezeigt)** (Standard) | Der Wert steht nicht auf der Seite der Ressource                                      |
+| **Alle, die die Ressource sehen**          | Alle, die die Seite der Ressource öffnen können                                       |
+| **Personen, die sie nutzen dürfen**        | Alle, die die Ressource nutzen dürfen oder gerade nutzen, zum Beispiel unter Aufsicht |
+| **Nur Verwaltende**                        | Wer **Ressourcen bearbeiten** hat                                                     |
+
+Die Werte stehen unter **Gerätewerte** auf der Seite der Ressource und, solange eine Nutzung läuft, in der Kachel einer ans Dashboard angehefteten Ressource. Sie werden etwa alle 15 Sekunden aktualisiert. Andere sehen den Wert, seinen Namen und bei mehreren Geräten den Namen des Geräts, aber nicht seine Einstellungen, seine Topics oder warum ein Wert fehlt. Ohne aktuellen Wert steht dort **Nicht verfügbar** und der zuletzt bekannte Wert.
+
+Die Auswahl gehört zur Ressource: Derselbe Wert kann bei einer Ressource sichtbar sein und bei einer anderen nicht. Wird ein Gerät gelöscht oder [ersetzt](plugins/zigbee2mqtt/overview.md#mqtt-geräte-ersetzen), verschwinden seine Werte von der Seite; wählen Sie dann die Werte des neuen Geräts aus.
+
 ## Wer was darf
 
-Alles rund um Geräte braucht die Berechtigung **Ressourcen bearbeiten** (`resources.update`). Manche Arten verlangen mehr: Matter hat zum Beispiel eine eigene Berechtigung zum Hinzufügen. Um einen [Companion-PC](devices/companion.md) oder ein iPad hinzuzufügen, brauchen Sie außerdem **Systemeinstellungen verwalten**, zum Löschen **Ressourcen löschen**.
+Alles rund um Geräte braucht die Berechtigung **Ressourcen bearbeiten** (`resources.update`), außer dem Ansehen von [Werten, die sichtbar gemacht wurden](devices/overview.md#werte-für-nutzende-anzeigen). Manche Arten verlangen mehr: Matter hat zum Beispiel eine eigene Berechtigung zum Hinzufügen. Um einen [Companion-PC](devices/companion.md) oder ein iPad hinzuzufügen, brauchen Sie außerdem **Systemeinstellungen verwalten**, zum Löschen **Ressourcen löschen**.
 
 > [!WARNING]
 > Wer Flows bearbeiten darf, kann darin **jedes** Gerät verwenden, auch Türschlösser, und zwar ohne die Berechtigungen des Plugins. Ein Flow fragt nicht noch einmal nach: „Entriegeln“ in einem Flow entriegelt die Tür. Geben Sie **Ressourcen bearbeiten** nur Personen, denen Sie das anvertrauen, und prüfen Sie, wer einen Flow starten kann, der etwas öffnet.

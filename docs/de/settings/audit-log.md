@@ -99,6 +99,7 @@ Im Bereich **Administration** sehen Sie, was jemand auf einer [Geräteseite](dev
 | **Gerätebild entfernt**                                   | Name des Geräts                                                                                                                                                             |
 | **Aktion eines Geräts ausprobiert**                       | Die Aktion und ob sie geklappt hat. Eingetippter Text, etwa ein Türcode, wird nie festgehalten.                                                                             |
 | **Geräteeinstellung „Nach einer Unterbrechung“ geändert** | Die neue und die bisherige Auswahl                                                                                                                                          |
+| **Sichtbarkeit eines Gerätewerts geändert**               | Der Wert, die Ressource und wer ihn vorher sah und jetzt sieht                                                                                                              |
 | **Gerät nach einer Unterbrechung wiederhergestellt**      | Der Teil, die Aktion und was daraus wurde. Der Eintrag nennt das System. Festgehalten wird nur, was Attraccess gesendet hat, kein Versuch, der das Gerät nicht erreicht hat |
 
 Bei [HTTP-](devices/http-devices.md) und [MQTT-Geräten](devices/mqtt-devices.md) wird auch das Anlegen und Ändern festgehalten, ohne Zugangsdaten. Was Flows mit Geräten tun, steht im [Protokoll des Flows](flows/flow-editor.md#ausführungsprotokolle).
@@ -137,16 +138,16 @@ Manche Plugins halten auch fest, was ein Gerät von selbst gemeldet hat. Das Mat
 
 Jedes Ereignis hat einen festen Namen. Seinen Anfang können Sie unter **Ereignispräfix** eingeben, und er steht in der CSV-Datei.
 
-| Namen                                                                                                                                                | Bedeutung                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `resource_flow.created`, `.details_updated`, `.updated`, `.deleted`                                                                                  | Flow einer Ressource; `.updated` ist eine Änderung der Knoten |
-| `flow.created`, `.updated`, `.canvas_updated`, `.deleted`                                                                                            | Globaler Flow; `.canvas_updated` ist eine Änderung der Knoten |
-| `flow_variable.set`, `.deleted`                                                                                                                      | Flow-Variable                                                 |
-| `identity.user_updated`, `identity.user_unlocked`, `identity.identity_check`, `identity.two_factor_policy_updated`, `identity.user_sso_disconnected` | Konten und Zwei-Faktor-Anforderung                            |
-| `custom_device.created`, `.updated`, `.deleted`, `.action_tested`                                                                                    | HTTP- und MQTT-Geräte                                         |
-| `device.renamed`, `.deleted`, `.picture_uploaded`, `.picture_removed`, `.action_tested`, `.interruption_updated`, `.state_restored`                  | Geräte aller Herkünfte                                        |
-| `device.pin_entered`, `.pin_opened`, `.pin_handed_back`, `.pin_changed`, `.set_up_again`, `.pin_quit`, `.pin_photos_updated`                         | Nutzung der PIN an PCs und iPads                              |
-| `settings.updated`                                                                                                                                   | Einstellungen, zum Beispiel `app.defaultLanguage`             |
+| Namen                                                                                                                                                          | Bedeutung                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `resource_flow.created`, `.details_updated`, `.updated`, `.deleted`                                                                                            | Flow einer Ressource; `.updated` ist eine Änderung der Knoten |
+| `flow.created`, `.updated`, `.canvas_updated`, `.deleted`                                                                                                      | Globaler Flow; `.canvas_updated` ist eine Änderung der Knoten |
+| `flow_variable.set`, `.deleted`                                                                                                                                | Flow-Variable                                                 |
+| `identity.user_updated`, `identity.user_unlocked`, `identity.identity_check`, `identity.two_factor_policy_updated`, `identity.user_sso_disconnected`           | Konten und Zwei-Faktor-Anforderung                            |
+| `custom_device.created`, `.updated`, `.deleted`, `.action_tested`                                                                                              | HTTP- und MQTT-Geräte                                         |
+| `device.renamed`, `.deleted`, `.picture_uploaded`, `.picture_removed`, `.action_tested`, `.interruption_updated`, `.value_audience_updated`, `.state_restored` | Geräte aller Herkünfte                                        |
+| `device.pin_entered`, `.pin_opened`, `.pin_handed_back`, `.pin_changed`, `.set_up_again`, `.pin_quit`, `.pin_photos_updated`                                   | Nutzung der PIN an PCs und iPads                              |
+| `settings.updated`                                                                                                                                             | Einstellungen, zum Beispiel `app.defaultLanguage`             |
 
 ## Weitere Informationen
 

@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
   invalidate: vi.fn(),
 }));
 
+vi.mock('../../../../devices/resource/SessionDeviceValues', () => ({ SessionDeviceValues: () => null }));
 vi.mock('@attraccess/react-query-client', () => ({
   useGetLicenseInformation: () =>
     state.licenseFailed

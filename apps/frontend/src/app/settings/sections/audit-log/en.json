@@ -238,6 +238,7 @@
     "device.action_tested": "Device action tried out",
     "device.state_restored": "Device restored after an interruption",
     "device.interruption_updated": "Device setting “After an interruption” changed",
+    "device.value_audience_updated": "Visibility of a device value changed",
     "device.renamed": "Device renamed",
     "device.pin_entered": "PIN entered",
     "device.pin_opened": "Device opened with the PIN",
@@ -491,6 +492,9 @@
     "deviceId": "Device ID",
     "deviceName": "Device name",
     "partKey": "Part of the device",
+    "stateKey": "Value of the device",
+    "valueAudience": "Visible to",
+    "previousValueAudience": "Previously visible to",
     "connections": "Number of device connections",
     "states": "Number of states",
     "events": "Number of events",
@@ -597,6 +601,18 @@
       "unconfirmed": "Not confirmed in time",
       "refused": "Not sent",
       "unreachable": "Device not reachable"
+    },
+    "valueAudience": {
+      "nobody": "Nobody (not shown)",
+      "everyone": "Everyone who sees the resource",
+      "allowed": "People allowed to use it",
+      "managers": "Managers only"
+    },
+    "previousValueAudience": {
+      "nobody": "Nobody (not shown)",
+      "everyone": "Everyone who sees the resource",
+      "allowed": "People allowed to use it",
+      "managers": "Managers only"
     },
     "afterInterruption": {
       "restore": "Restore the last state",

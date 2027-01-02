@@ -43,7 +43,7 @@ export async function seedAllEntities(dataSource: DataSource): Promise<void> {
   await migrationSecureBootSeeds(dataSource, seedTag);
   await migrationMcpOAuthSeeds(dataSource, seedTag, primaryUser);
   await migrationScadaSeeds(dataSource, seedTag, resource);
-  await migrationCustomDeviceSeeds(dataSource, seedTag);
+  await migrationCustomDeviceSeeds(dataSource, seedTag, resource);
   await migrationPinAuditSeeds(dataSource);
 }
 

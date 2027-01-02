@@ -17,5 +17,10 @@
   "look": "Ansehen",
   "usedBy": "Verwendet von",
   "switchedOff": "ausgeschaltet",
+  "values": {
+    "title": "Gerätewerte",
+    "managersOnly": "Nur für Verwaltende",
+    "refreshError": "Die Werte konnten nicht erneut gelesen werden und sind womöglich veraltet."
+  },
   "refreshError": "Die Geräte konnten nicht erneut gelesen werden. Die Werte sind nicht aktuell."
 }

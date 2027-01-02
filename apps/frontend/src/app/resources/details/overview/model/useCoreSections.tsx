@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { useMemo } from 'react';
 import { ResourceDevicesBody } from '../../../../devices/resource/ResourceDevicesBody';
+import { ResourceDeviceValues } from '../../../../devices/resource/ResourceDeviceValues';
+import { useDeviceValuesSection } from '../../../../devices/resource/useDeviceValuesSection';
 import { useDevicesSection } from '../../../../devices/resource/useDevicesSection';
 import { MetersCard } from '../../meters/MetersCard';
 import { ResourceBillingInfo } from '../../resourceBillingInfo';
@@ -55,6 +57,15 @@ export function useCoreSections(viewer: ResourceViewer): OverviewSectionDef[] {
 
   return useMemo(() => {
     const all: Array<OverviewSectionDef & { show: boolean }> = [
+      {
+        key: 'deviceValues',
+        zone: 'controls',
+        title: t('sections.deviceValues'),
+        icon: <GaugeIcon className={ICON} />,
+        show: true,
+        useSection: useDeviceValuesSection,
+        render: ({ resourceId }) => <ResourceDeviceValues resourceId={resourceId} />,
+      },
       {
         key: 'docs',
         zone: 'reference',
