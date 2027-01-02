@@ -75,15 +75,16 @@ Passwörter, Zugriffstoken und geheime Header werden verschlüsselt gespeichert 
 
 Ein Zustand ist ein Wert, nach dem Attraccess das Gerät fragt.
 
-| Feld                                                     | Bedeutung                                                                                                                                                    |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Methode**, **Pfad**                                    | Die Anfrage, deren Antwort den Wert enthält                                                                                                                  |
-| **Wo der Wert steht**                                    | Bei JSON die Stelle des Werts, zum Beispiel `relay.watts` oder `sensors[0].value`; ein Name mit Punkten in Klammern: `["power.total"]`. Leer: der ganze Text |
-| **Art des Werts**                                        | Ein oder aus, Zahl, einer von mehreren Auswahlwerten, Text oder Datum und Uhrzeit                                                                            |
-| **Text, der „ein“ / „aus“ bedeutet**                     | Nur bei ungewöhnlichen Wörtern. `on`, `true`, `1` und `off`, `false`, `0` versteht Attraccess                                                                |
-| **Einheit**, **Multiplizieren mit**                      | Die angezeigte Einheit und ein Faktor: `0.001` macht aus W kW                                                                                                |
-| **Zähler, der nur steigt, zum Beispiel ein Stromzähler** | Bei Zählern ankreuzen. Wird der Zähler zurückgesetzt, startet das dann keinen Flow                                                                           |
-| **Abfragen alle (Sekunden)**                             | Standard 30, mindestens 5. Attraccess fragt nur, solange ein Flow den Wert beobachtet oder ihn jemand ansieht                                                |
+| Feld                                                     | Bedeutung                                                                                                                                                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Methode**, **Pfad**                                    | Die Anfrage, deren Antwort den Wert enthält                                                                                                                                                    |
+| **Wo der Wert steht**                                    | Bei JSON die Stelle des Werts, zum Beispiel `relay.watts` oder `sensors[0].value`; ein Name mit Punkten in Klammern: `["power.total"]`. Leer: der ganze Text                                   |
+| **Art des Werts**                                        | Ein oder aus, Zahl, einer von mehreren Auswahlwerten, Text oder Datum und Uhrzeit                                                                                                              |
+| **Text, der „ein“ / „aus“ bedeutet**                     | Nur bei ungewöhnlichen Wörtern. `on`, `true`, `1` und `off`, `false`, `0` versteht Attraccess                                                                                                  |
+| **Einheit**, **Multiplizieren mit**                      | Die angezeigte Einheit und ein Faktor: `0.001` macht aus W kW                                                                                                                                  |
+| **Zähler, der nur steigt, zum Beispiel ein Stromzähler** | Bei Zählern ankreuzen. Wird der Zähler zurückgesetzt, startet das dann keinen Flow                                                                                                             |
+| **Abfragen alle (Sekunden)**                             | Standard 30, mindestens 5. Attraccess fragt nur, solange ein Flow den Wert beobachtet oder ihn jemand ansieht                                                                                  |
+| **Sichtbar für**                                         | Wer den Wert auf den Seiten der Ressourcen sieht, deren Flows das Gerät verwenden; siehe [Werte für Nutzende anzeigen](devices/overview.md#werte-für-nutzende-anzeigen). Standardmäßig niemand |
 
 **Jetzt auslesen** zeigt die Antwort des Geräts und was Attraccess daraus nimmt.
 

@@ -329,7 +329,7 @@ rules['device.interruption_updated'] = {
     previousAfterInterruption: enumeration('restore', 'off', 'none'),
   },
 };
-// Who sees a value of the device on the page of a resource.
+// Who sees a value of the device on the resources that use it.
 rules['device.value_audience_updated'] = {
   subject: 'device',
   fields: {
@@ -338,7 +338,6 @@ rules['device.value_audience_updated'] = {
     deviceName: text,
     partKey: text,
     stateKey: text,
-    resourceId: positive,
     valueAudience: enumeration('nobody', 'everyone', 'allowed', 'managers'),
     previousValueAudience: enumeration('nobody', 'everyone', 'allowed', 'managers'),
   },

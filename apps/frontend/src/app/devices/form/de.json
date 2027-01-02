@@ -7,6 +7,7 @@
   "saved": "Gerät gespeichert",
   "created": "Gerät angelegt",
   "saveError": "Das Gerät konnte nicht gespeichert werden",
+  "audienceError": "Das Gerät ist gespeichert, aber nicht, wer seine Werte sieht",
   "issues": {
     "title": "Einige Eingaben stimmen noch nicht",
     "item": "{{place}}: {{message}}"
@@ -85,7 +86,9 @@
     "staleAfterMinutesHint": "Leer: Der letzte Wert gilt, egal wie lange das Gerät schweigt.",
     "remove": "Zustand {{name}} entfernen",
     "removeTitle": "Den Zustand {{name}} entfernen?",
-    "setBy": "Aktionen, die diesen Zustand setzen: {{actions}}. Wählen Sie dort vor dem Speichern einen anderen Zustand, oder entfernen Sie ihn auch dort."
+    "setBy": "Aktionen, die diesen Zustand setzen: {{actions}}. Wählen Sie dort vor dem Speichern einen anderen Zustand, oder entfernen Sie ihn auch dort.",
+    "visibility": "Sichtbar für",
+    "visibilityHint": "Wer den Wert auf der Seite einer Ressource, deren Flows das Gerät verwenden, und in ihrer laufenden Nutzung sieht."
   },
   "events": {
     "title": "Ereignisse",

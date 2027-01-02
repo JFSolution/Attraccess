@@ -14,6 +14,7 @@ vi.mock('../settings/PictureCard', () => ({
   ),
 }));
 vi.mock('../settings/InterruptionCard', () => ({ InterruptionCard: () => <div>interruption card</div> }));
+vi.mock('../../valueSettings/ValueVisibilityCard', () => ({ ValueVisibilityCard: () => <div>values card</div> }));
 vi.mock('../../ui/useDeviceUis', () => ({ useDeviceUis: () => state.uis }));
 vi.mock('../../shared/useRefreshDevices', () => ({ useRefreshDevices: () => state.refresh }));
 
@@ -44,6 +45,8 @@ it('leaves it out for an MQTT device too, and shows its own form bare', () => {
   render(<SettingsTab device={device('mqtt')} picture={picture} />);
   expect(screen.queryByText('general card')).not.toBeInTheDocument();
   expect(screen.getByText('mqtt form')).toBeInTheDocument();
+  // Its form has who sees a value at each state.
+  expect(screen.queryByText('values card')).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Device' })).toBeNull();
 });
 
@@ -74,6 +77,7 @@ it('shows General first, then the sections of the plugin in titled cards, each s
   expect(screen.getByText('general card')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 2, name: 'Password' })).toBeInTheDocument();
   expect(seen).toHaveBeenCalledWith('a', 'Lamp');
+  expect(screen.getByText('values card')).toBeInTheDocument();
   expect(screen.queryByText('hidden section')).toBeNull();
   expect(screen.queryByText('broken section')).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Save password' }));

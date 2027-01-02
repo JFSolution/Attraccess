@@ -1,5 +1,6 @@
 import type { CustomDeviceProviderKey } from '@attraccess/application-models';
 import { Button } from '@attraccess/plugins-frontend-ui';
+import type { DeviceValueAudienceDto } from '@attraccess/react-query-client';
 import { useState, type ComponentType } from 'react';
 import type { DeviceKindApi } from './deviceKindApi';
 import { DeviceFormProvider } from './DeviceFormProvider';
@@ -8,9 +9,12 @@ import type { DeviceIssue } from './issues';
 import type { Json } from './model/definitionItems';
 import type { DraftChange, DraftDevice } from './model/draft';
 import { isEmptyDraft } from './model/newItems';
+import { changedAudiences, withAudiences } from './model/stateAudiences';
 import { UnsavedChangesGuard } from './UnsavedChangesGuard';
 import { useFormTranslations } from './useFormTranslations';
 import { useSaveDevice } from './useSaveDevice';
+
+const NONE: readonly DeviceValueAudienceDto[] = [];
 
 /** The sections of one kind of device, which get its draft. */
 export interface DraftSectionsProps<Draft> {
@@ -23,6 +27,8 @@ export interface KindFormProps<Draft> {
   initialDraft: Draft;
   /** Undefined for a new device. */
   deviceId?: string;
+  /** Who sees the values of the saved device. */
+  audiences?: readonly DeviceValueAudienceDto[];
   /** The device was saved; its ID. */
   onSaved: (id: string) => void;
   /** Without it there is no Cancel button. */
@@ -38,12 +44,14 @@ interface DeviceFormProps<Draft> extends KindFormProps<Draft> {
 
 /** Creates or changes a device of one kind: the sections of its kind, what is wrong, and the buttons. */
 export function DeviceForm<Draft extends DraftDevice<unknown, unknown>>(props: Readonly<DeviceFormProps<Draft>>) {
-  const { provider, api, definitionOf, Sections, initialDraft, deviceId, onSaved, onCancel } = props;
+  const { provider, api, definitionOf, Sections, initialDraft, deviceId, audiences = NONE, onSaved, onCancel } = props;
   const { t } = useFormTranslations();
-  const [initial] = useState(initialDraft);
+  const [seenBy] = useState(audiences);
+  // A new device stays the draft it is: an empty one is known by it.
+  const [initial] = useState(() => (deviceId === undefined ? initialDraft : withAudiences(initialDraft, seenBy)));
   const [draft, setDraft] = useState(initial);
   const [issues, setIssues] = useState<readonly DeviceIssue[]>([]);
-  const { save, isSaved } = useSaveDevice(api, deviceId, setIssues, onSaved);
+  const { save, isSaving, isSaved } = useSaveDevice(provider, api, deviceId, setIssues, onSaved);
 
   // A new device that a template filled in is not saved anywhere either.
   const isPrefilled = deviceId === undefined && !isEmptyDraft(initial);
@@ -71,8 +79,13 @@ export function DeviceForm<Draft extends DraftDevice<unknown, unknown>>(props: R
               )}
               <Button
                 variant="primary"
-                isPending={api.isSaving}
-                onPress={() => void save({ name: draft.name.trim(), definition: definitionOf(draft) })}
+                isPending={isSaving}
+                onPress={() =>
+                  void save(
+                    { name: draft.name.trim(), definition: definitionOf(draft) },
+                    changedAudiences(draft.states, seenBy),
+                  )
+                }
                 data-cy="device-save"
               >
                 {t(deviceId === undefined ? 'create' : 'save')}

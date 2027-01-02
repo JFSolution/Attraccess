@@ -7,6 +7,7 @@
   "saved": "Device saved",
   "created": "Device created",
   "saveError": "The device could not be saved",
+  "audienceError": "The device is saved, but not who sees its values",
   "issues": {
     "title": "Some entries need attention",
     "item": "{{place}}: {{message}}"
@@ -85,7 +86,9 @@
     "staleAfterMinutesHint": "Empty: the last value stays valid however long the device is silent.",
     "remove": "Remove state {{name}}",
     "removeTitle": "Remove the state {{name}}?",
-    "setBy": "Actions that set this state: {{actions}}. Before you save, choose another state in them, or remove this one there too."
+    "setBy": "Actions that set this state: {{actions}}. Before you save, choose another state in them, or remove this one there too.",
+    "visibility": "Visible to",
+    "visibilityHint": "Who sees the value on the page of a resource whose flows use the device, and in its running session."
   },
   "events": {
     "title": "Events",

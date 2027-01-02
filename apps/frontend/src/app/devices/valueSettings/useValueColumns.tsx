@@ -1,18 +1,18 @@
 import type { DataTableColumn } from '@attraccess/plugins-frontend-ui';
-import { DeviceReadingText } from '../../shared/DeviceReadingText';
-import { DeviceThumbnail } from '../../shared/DeviceThumbnail';
-import { deviceValueName } from '../../shared/deviceValueName';
-import { useSharedTranslations } from '../../shared/useSharedTranslations';
+import { deviceName } from '../shared/deviceName';
+import { DeviceReadingText } from '../shared/DeviceReadingText';
+import { DeviceThumbnail } from '../shared/DeviceThumbnail';
+import { deviceValueName } from '../shared/deviceValueName';
+import { useSharedTranslations } from '../shared/useSharedTranslations';
 import { useValueSettingsTranslations } from './useValueSettingsTranslations';
-import { rowDeviceName } from './rowDeviceName';
 import type { ValueRow } from './valueRows';
 import { VisibilitySelect } from './VisibilitySelect';
 
 /** Not sortable by visibility: a row would jump away while it is being changed. */
-export function useValueColumns(resourceId: number): DataTableColumn<ValueRow>[] {
+export function useValueColumns(): DataTableColumn<ValueRow>[] {
   const { t, language } = useValueSettingsTranslations();
   const { t: tShared } = useSharedTranslations();
-  const nameOfDevice = (row: ValueRow) => rowDeviceName(row, tShared);
+  const nameOfDevice = ({ device }: ValueRow) => deviceName(device, tShared);
   const nameOfValue = ({ value, state }: ValueRow) => (value ? deviceValueName(value, language) : state);
   return [
     {
@@ -24,7 +24,7 @@ export function useValueColumns(resourceId: number): DataTableColumn<ValueRow>[]
       searchValue: (row) => [nameOfDevice(row)],
       cell: (row) => (
         <div className="flex items-center gap-2">
-          <DeviceThumbnail picture={row.device?.picture} size="xs" />
+          <DeviceThumbnail picture={row.device.picture} size="xs" />
           <span className="wrap-anywhere">{nameOfDevice(row)}</span>
         </div>
       ),
@@ -53,11 +53,7 @@ export function useValueColumns(resourceId: number): DataTableColumn<ValueRow>[]
       id: 'visibility',
       header: t('columns.visibility'),
       cell: (row) => (
-        <VisibilitySelect
-          resourceId={resourceId}
-          row={row}
-          label={t('visibilityOf', { value: nameOfValue(row), device: nameOfDevice(row) })}
-        />
+        <VisibilitySelect row={row} label={t('visibilityOf', { value: nameOfValue(row), device: nameOfDevice(row) })} />
       ),
     },
   ];

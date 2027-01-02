@@ -8,6 +8,7 @@ import { InterruptionCard } from '../settings/InterruptionCard';
 import { PictureCard } from '../settings/PictureCard';
 import { useDeviceUis } from '../../ui/useDeviceUis';
 import { useRefreshDevices } from '../../shared/useRefreshDevices';
+import { ValueVisibilityCard } from '../../valueSettings/ValueVisibilityCard';
 import { PluginPart } from './PluginPart';
 import { PluginRender } from './PluginRender';
 
@@ -18,7 +19,7 @@ interface SettingsTabProps {
   picture: DeviceDetailsDto['picture'];
 }
 
-/** "General" first (not for HTTP and MQTT devices, their form has the name), "Picture", "After an interruption", then the cards the provider's plugin plugs in, each with its own form and Save. */
+/** "General" first (not for HTTP and MQTT devices, their form has the name), "Picture", "After an interruption", then the cards the provider's plugin plugs in, each with its own form and Save, and who sees the values (HTTP and MQTT devices have that at each state of their form). */
 export const SettingsTab = memo(function SettingsTab({ device, picture }: Readonly<SettingsTabProps>) {
   const owner = useDeviceUis().find(({ ui }) => ui.provider === device.provider);
   const refresh = useRefreshDevices();
@@ -57,6 +58,8 @@ export const SettingsTab = memo(function SettingsTab({ device, picture }: Readon
             )}
           </PluginPart>
         ))}
+      {/* The form of an HTTP or MQTT device has it at each state. */}
+      {!isCustomDeviceProvider(device.provider) && <ValueVisibilityCard device={device} />}
     </div>
   );
 });

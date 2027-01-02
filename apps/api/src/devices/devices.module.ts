@@ -47,6 +47,8 @@ import { DeviceNodesService } from './flow/device-nodes.service';
 import { DeviceReadService } from './flow/device-read.service';
 import { DeviceWaitService } from './flow/device-wait.service';
 import { DeviceProviderRegistry } from './provider-registry.service';
+import { DeviceValueAudiencesController } from './value-audiences/device-value-audiences.controller';
+import { DeviceValueAudiencesService } from './value-audiences/device-value-audiences.service';
 
 /**
  * The devices of every provider and what flows do with them. Runs no flows: the flows module starts them
@@ -66,6 +68,7 @@ import { DeviceProviderRegistry } from './provider-registry.service';
     HttpDeviceController,
     MqttDeviceController,
     DevicePictureController,
+    DeviceValueAudiencesController,
     DeviceDirectoryController,
     ResourceDevicesController,
   ],
@@ -88,6 +91,7 @@ import { DeviceProviderRegistry } from './provider-registry.service';
     DevicePresenterService,
     DeviceDirectoryService,
     DeviceManagementService,
+    DeviceValueAudiencesService,
     DeviceLiveTopicsProvider,
     ResourceDevicesService,
     HttpDeviceService,

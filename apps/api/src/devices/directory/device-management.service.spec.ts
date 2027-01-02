@@ -16,6 +16,7 @@ import { DeviceProviderRegistry, DeviceProviderUnavailableError } from '../provi
 import { testPictures } from '../pictures/device-picture.test-fixture';
 import { InMemoryDesiredStateStore } from '../testing/desired-state-store.test-fixture';
 import { FakeDeviceProvider, plugDescription } from '../testing/fake-device-provider.test-fixture';
+import { InMemoryDeviceValueAudienceStore } from '../value-audiences/device-value-audience-store.test-fixture';
 import { DeviceLookupService } from './device-lookup.service';
 import { auditedArguments, DeviceManagementService } from './device-management.service';
 import { DeviceViewService } from './device-view.service';
@@ -34,6 +35,7 @@ describe('the device management service', () => {
   let renamed: [string, string][];
   let pictures: ReturnType<typeof testPictures>;
   let desired: InMemoryDesiredStateStore;
+  let audiences: InMemoryDeviceValueAudienceStore;
 
   beforeEach(() => {
     const registry = new DeviceProviderRegistry();
@@ -73,6 +75,7 @@ describe('the device management service', () => {
     audit = { record: jest.fn().mockResolvedValue(undefined) };
     pictures = testPictures(registry);
     desired = new InMemoryDesiredStateStore();
+    audiences = new InMemoryDeviceValueAudienceStore();
     service = new DeviceManagementService(
       registry,
       new DeviceLookupService(registry),
@@ -84,6 +87,7 @@ describe('the device management service', () => {
       pictures.service,
       audit as never,
       desired,
+      audiences,
     );
   });
 
@@ -99,6 +103,20 @@ describe('the device management service', () => {
 
     it('does not make a deletion fail that worked', async () => {
       jest.spyOn(desired, 'forget').mockRejectedValue(new Error('no database'));
+      await expect(service.remove(device, actor, none)).resolves.toBeUndefined();
+    });
+  });
+
+  describe('who sees its values', () => {
+    beforeEach(() => audiences.save({ ...device, part: 'main', state: 'power' }, 'everyone'));
+
+    it('goes with the device', async () => {
+      await service.remove(device, actor, none);
+      expect(await audiences.all()).toEqual([]);
+    });
+
+    it('does not make a deletion fail that worked', async () => {
+      jest.spyOn(audiences, 'forget').mockRejectedValue(new Error('no database'));
       await expect(service.remove(device, actor, none)).resolves.toBeUndefined();
     });
   });
@@ -397,6 +415,7 @@ describe('the device management service with HTTP and MQTT devices', () => {
       rig.pictures.service,
       audit as never,
       new InMemoryDesiredStateStore(),
+      new InMemoryDeviceValueAudienceStore(),
     );
   });
 

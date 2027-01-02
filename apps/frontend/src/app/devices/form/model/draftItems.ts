@@ -42,6 +42,7 @@ export const draftStateOf = <Source>(
   unit: item.unit ?? '',
   onValue: item.onValue ?? '',
   offValue: item.offValue ?? '',
+  visibility: 'nobody',
   options: item.options.map(({ value = '', name: label, match }) => ({
     uid: newUid(),
     value,

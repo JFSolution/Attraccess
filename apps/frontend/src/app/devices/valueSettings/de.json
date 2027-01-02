@@ -1,0 +1,39 @@
+{
+  "title": "Gerätewerte",
+  "intro": "Wählen Sie für jeden Wert, wer ihn auf der Seite der Ressource und in einer laufenden Nutzung sieht. Die Liste enthält die Geräte in den Flows dieser Ressource. Die Auswahl gehört zum Gerät: Sie gilt auch für andere Ressourcen, die es verwenden.",
+  "columns": {
+    "device": "Gerät",
+    "value": "Wert",
+    "now": "Aktuell",
+    "visibility": "Sichtbar für"
+  },
+  "visibilityOf": "{{value}} von {{device}}: sichtbar für",
+  "visibility": {
+    "nobody": "Niemanden (nicht angezeigt)",
+    "everyone": "Alle, die die Ressource sehen",
+    "allowed": "Personen, die sie nutzen dürfen",
+    "managers": "Nur Verwaltende"
+  },
+  "filters": {
+    "all": "Alle",
+    "shown": "Auf der Ressource angezeigt",
+    "yes": "Ja",
+    "no": "Nein",
+    "device": "Gerät"
+  },
+  "gone": "Nicht mehr vorhanden",
+  "unreadable": "Derzeit nicht lesbar",
+  "search": "Geräte und Werte suchen",
+  "empty": "Die Geräte in den Flows dieser Ressource haben keine Werte.",
+  "loadError": "Die Gerätewerte konnten nicht geladen werden",
+  "saved": "Sichtbarkeit gespeichert",
+  "saveError": "Die Sichtbarkeit konnte nicht gespeichert werden",
+  "forbidden": "Ihnen fehlt die Berechtigung, das zu ändern.",
+  "card": {
+    "title": "Wer die Werte sieht",
+    "intro": "Wählen Sie für jeden Wert, wer ihn auf der Seite der Ressource und in einer laufenden Nutzung sieht. Die Auswahl wird sofort gespeichert.",
+    "shownOn": "Angezeigt bei:",
+    "noResource": "Die Werte werden noch nirgends angezeigt: Kein Flow einer Ressource verwendet dieses Gerät.",
+    "search": "Werte suchen"
+  }
+}

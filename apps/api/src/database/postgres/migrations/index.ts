@@ -63,6 +63,7 @@ import { DeviceDesiredStates1799200000000 } from './1799200000000-device-desired
 import { CompanionPinAudit1799300000000 } from './1799300000000-companion-pin-audit';
 import { StatisticsSavedViews1799400000000 } from './1799400000000-statistics-saved-views';
 import { ResourceDeviceValues1799500000000 } from './1799500000000-resource-device-values';
+import { DeviceValueAudiences1799600000000 } from './1799600000000-device-value-audiences';
 
 /** The released PostgreSQL migration track, in order. Later schema changes are appended here as new migrations. */
 export const postgresMigrations = [
@@ -131,4 +132,5 @@ export const postgresMigrations = [
   CompanionPinAudit1799300000000,
   StatisticsSavedViews1799400000000,
   ResourceDeviceValues1799500000000,
+  DeviceValueAudiences1799600000000,
 ];

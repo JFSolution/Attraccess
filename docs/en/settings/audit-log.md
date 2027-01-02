@@ -99,7 +99,7 @@ In the domain **Administration** you see what somebody did on a [device page](de
 | **Device picture removed**                         | Name of the device                                                                                                                                          |
 | **Device action tried out**                        | The action and whether it worked. Typed text, such as a door code, is never recorded.                                                                       |
 | **Device setting “After an interruption” changed** | The new and the previous choice                                                                                                                             |
-| **Visibility of a device value changed**           | The value, the resource and who saw it before and sees it now                                                                                               |
+| **Visibility of a device value changed**           | The value and who saw it before and sees it now                                                                                                             |
 | **Device restored after an interruption**          | The part, the action and what became of it. The entry names the system. Only what Attraccess sent is recorded, not an attempt that did not reach the device |
 
 For [HTTP](devices/http-devices.md) and [MQTT devices](devices/mqtt-devices.md), creating and changing them is recorded too, without login data. What flows do with devices is in the [log of the flow](flows/flow-editor.md#execution-logs).

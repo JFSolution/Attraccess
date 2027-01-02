@@ -150,8 +150,12 @@ Die Geräte in den [Flows einer Ressource](flows/overview.md#flows-einer-ressour
 
 Alles in der Kachel **Geräte** ist für Personen, die Ressourcen verwalten. So zeigen Sie anderen einen einzelnen Wert, etwa den Akkustand eines Türschlosses oder den Fortschritt eines Drucks:
 
-1. Öffnen Sie die Ressource → **Einstellungen** → **Gerätewerte**. Die Liste enthält jeden Wert jedes Geräts; ein Flow ist nicht nötig.
-2. Wählen Sie unter **Sichtbar für**, wer den Wert sieht. Die Auswahl wird sofort gespeichert.
+1. Öffnen Sie das Gerät → **Einstellungen**.
+2. Wählen Sie unter **Sichtbar für**, wer den Wert sieht:
+   - [MQTT-](devices/mqtt-devices.md#zustände) und [HTTP-Geräte](devices/http-devices.md): Öffnen Sie den Zustand, wählen Sie es dort und klicken Sie auf **Speichern**.
+   - Andere Geräte: Die Karte **Wer die Werte sieht** enthält jeden Wert. Die Auswahl wird sofort gespeichert.
+
+Dieselbe Auswahl können Sie auch bei der Ressource ändern: **Einstellungen** → **Gerätewerte** enthält die Werte aller Geräte in ihren Flows.
 
 | Sichtbar für                               | Wer den Wert sieht                                                                    |
 | ------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -162,7 +166,7 @@ Alles in der Kachel **Geräte** ist für Personen, die Ressourcen verwalten. So 
 
 Die Werte stehen unter **Gerätewerte** auf der Seite der Ressource und, solange eine Nutzung läuft, in der Kachel einer ans Dashboard angehefteten Ressource. Sie werden etwa alle 15 Sekunden aktualisiert. Andere sehen den Wert, seinen Namen und bei mehreren Geräten den Namen des Geräts, aber nicht seine Einstellungen, seine Topics oder warum ein Wert fehlt. Ohne aktuellen Wert steht dort **Nicht verfügbar** und der zuletzt bekannte Wert.
 
-Die Auswahl gehört zur Ressource: Derselbe Wert kann bei einer Ressource sichtbar sein und bei einer anderen nicht. Wird ein Gerät gelöscht oder [ersetzt](plugins/zigbee2mqtt/overview.md#mqtt-geräte-ersetzen), verschwinden seine Werte von der Seite; wählen Sie dann die Werte des neuen Geräts aus.
+Die Auswahl gehört zum Gerät. Seine Werte erscheinen bei jeder Ressource mit einem [Flow](flows/overview.md#flows-einer-ressource), der das Gerät verwendet, auch wenn der Flow ausgeschaltet ist; die Einstellungen des Geräts nennen diese Ressourcen. Ein Gerät, das nur in [globalen Flows](flows/global-flows.md) oder in keinem Flow vorkommt, zeigt seine Werte nirgends. Wird ein Gerät gelöscht oder [ersetzt](plugins/zigbee2mqtt/overview.md#mqtt-geräte-ersetzen), verschwinden seine Werte von der Seite; wählen Sie dann die Werte des neuen Geräts aus.
 
 ## Wer was darf
 

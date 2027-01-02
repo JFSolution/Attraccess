@@ -1,25 +1,29 @@
 import { DataTable, useDataTableQuery } from '@attraccess/plugins-frontend-ui';
-import { useDevicesGetAll, useResourceDeviceValuesGetAudiences } from '@attraccess/react-query-client';
+import { useDevicesGetAll, useDevicesGetValueAudiences } from '@attraccess/react-query-client';
 import { useMemo } from 'react';
-import { refreshInterval } from '../../shared/refreshInterval';
+import { refreshInterval } from '../shared/refreshInterval';
 import { useValueColumns } from './useValueColumns';
 import { useValueFilters } from './useValueFilters';
 import { useValueSettingsTranslations } from './useValueSettingsTranslations';
 import { valueRows } from './valueRows';
 
-/** For managers: every value of every device, and who sees it on this resource. */
+/** In the settings of a resource: the values of the devices in its flows, and who sees each. */
 export function DeviceValueSettings({ resourceId }: Readonly<{ resourceId: number }>) {
   const { t } = useValueSettingsTranslations();
   const devicesQuery = useDevicesGetAll({}, undefined, { refetchInterval: refreshInterval });
-  const audiencesQuery = useResourceDeviceValuesGetAudiences({ path: { resourceId } });
+  const audiencesQuery = useDevicesGetValueAudiences();
   const errorMessage = { title: t('loadError') };
   const devicesState = useDataTableQuery(devicesQuery, { errorMessage });
   const audiencesState = useDataTableQuery(audiencesQuery, { errorMessage });
-  const devices = devicesQuery.data;
+  const devices = devicesQuery.data?.devices;
   const audiences = audiencesQuery.data?.audiences;
-  // Without who sees them every value would look hidden.
-  const rows = useMemo(() => (devices && audiences ? valueRows(devices, audiences) : []), [devices, audiences]);
-  const columns = useValueColumns(resourceId);
+  const rows = useMemo(() => {
+    // Without who sees them every value would look hidden.
+    if (!devices || !audiences) return [];
+    const used = devices.filter(({ flows }) => flows.some((flow) => flow.resourceId === resourceId && !flow.stopped));
+    return valueRows(used, audiences);
+  }, [devices, audiences, resourceId]);
+  const columns = useValueColumns();
   const filters = useValueFilters(rows);
 
   return (
